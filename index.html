@@ -15,12 +15,16 @@ h1{margin:0 0 6px;font-size:30px}.lead{margin:0 0 26px;color:var(--mut);max-widt
 .c ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.c li{font-size:12px;background:var(--bg);border-radius:20px;padding:2px 10px;color:var(--mut)}
 .c .go{margin-top:12px;font-weight:600;color:var(--k);font-size:14px}
 .solar{--k:#e8890c}.eolico{--k:#0e9f8e}.hidro{--k:#1c86d9}.caldeira{--k:#d9482b}.laudo{--k:#7a6fd6}
-footer{margin-top:30px;color:var(--mut);font-size:13px}footer a{color:var(--ac)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}.top .lead{margin-bottom:26px}
+.chip{background:#fff;border-radius:12px;padding:6px 12px;display:inline-flex;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}.chip img{height:56px;display:block}
+.logos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--bd);color:var(--mut);font-size:13px;display:grid;gap:8px}footer a{color:var(--ac)}footer .chip img{height:44px}footer p{margin:0}
 </style></head><body>
 <script src="shared/nav.js" data-base="./"></script>
 <main>
-<h1>Simuladores de energia</h1>
-<p class="lead">Ferramentas interativas para estudar como cada fonte gera eletricidade. Mude os parâmetros e veja o efeito na potência e na energia gerada.</p>
+<header class="top"><div><h1>Simuladores de energia</h1>
+<p class="lead">Ferramentas interativas para estudar como cada fonte gera eletricidade. Mude os parâmetros e veja o efeito na potência e na energia gerada.</p></div>
+<div class="logos"><span class="chip"><img src="shared/img/pet.png" alt="Logo do PET"></span><span class="chip"><img src="shared/img/unifei.png" alt="UNIFEI – Universidade Federal de Itajubá"></span></div></header>
 <section class="cards">
 <a class="c solar" href="solar/"><div class="ic">☀️</div><h2>Solar fotovoltaico</h2><p>Geração de um painel ao longo do dia, com posição do Sol, irradiância e temperatura da célula.</p>
 <ul><li>hora e dia do ano</li><li>inclinação e azimute</li><li>sombreamento</li><li>localização</li></ul><div class="go">Abrir simulador →</div></a>
@@ -30,8 +34,13 @@ footer{margin-top:30px;color:var(--mut);font-size:13px}footer a{color:var(--ac)}
 <ul><li>Pelton, Francis, Kaplan</li><li>conduto forçado</li><li>vazão ecológica</li><li>energia anual</li></ul><div class="go">Abrir simulador →</div></a>
 <a class="c caldeira" href="caldeira/"><div class="ic">🔥</div><h2>Caldeira e ciclo Rankine</h2><p>Ciclo a vapor alimentado por diferentes combustíveis, com PCI, umidade, excesso de ar e rendimento da caldeira.</p>
 <ul><li>9 combustíveis</li><li>diagrama T–s</li><li>reaquecimento</li><li>emissões de CO₂</li></ul><div class="go">Abrir simulador →</div></a>
-<a class="c laudo" href="laudo/laudo-simuladores.pdf"><div class="ic">📄</div><h2>Laudo técnico</h2><p>Metodologia, equações e exemplos de cálculo dos três simuladores, com as limitações de cada modelo.</p>
+<a class="c laudo" href="laudo/laudo-simuladores.pdf"><div class="ic">📄</div><h2>Laudo técnico</h2><p>Metodologia, equações e exemplos de cálculo dos quatro simuladores, com as limitações de cada modelo.</p>
 <ul><li>PDF</li><li>equações</li><li>memorial de cálculo</li></ul><div class="go">Abrir laudo →</div></a>
 </section>
-<footer>PET-Energia · Os modelos são simplificados e servem para estudo e ensino, não para dimensionamento real. Detalhes no <a href="laudo/laudo-simuladores.pdf">laudo técnico</a>.</footer>
+<footer>
+<div class="logos"><span class="chip"><img src="shared/img/unifei.png" alt="UNIFEI – Universidade Federal de Itajubá"></span><span class="chip"><img src="shared/img/pet.png" alt="Logo do PET"></span></div>
+<p><b>PET-Energia</b> · Universidade Federal de Itajubá (UNIFEI)</p>
+<p>🤖 Este site e os simuladores foram desenvolvidos com auxílio de inteligência artificial (Claude, da Anthropic).</p>
+<p>Os modelos são simplificados e servem para estudo e ensino, não para dimensionamento real. Detalhes no <a href="laudo/laudo-simuladores.pdf">laudo técnico</a>.</p>
+</footer>
 </main></body></html>

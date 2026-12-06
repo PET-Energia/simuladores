@@ -7,7 +7,8 @@ Site estático com simuladores interativos (solar, eólico e hidrelétrico) e o 
 index.html                     página inicial
 solar/ eolico/ hidreletrico/ caldeira/   um simulador por pasta (index.html)
 laudo/                         laudo em PDF e código-fonte LaTeX
-shared/nav.js                  barra de navegação
+shared/nav.js                  barra de navegação e rodapé (com o aviso de IA)
+shared/img/                    logos do PET e da UNIFEI
 ```
 
 ## Testar localmente

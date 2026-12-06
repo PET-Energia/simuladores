@@ -23,7 +23,7 @@ select,button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid v
 button{cursor:pointer}button.p{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 small{color:var(--mut)}
-main{max-width:1600px;height:calc(100vh - var(--nav-h,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:10px 14px}
+main{max-width:1600px;height:calc(100vh - var(--nav-h,0px) - var(--foot-h,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:10px 14px}
 h1{grid-column:1/-1;margin:0;font-size:18px}
 .left,.side{display:flex;flex-direction:column;gap:10px;min-height:0}
 .side{overflow:auto}

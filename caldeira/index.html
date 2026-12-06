@@ -8,13 +8,13 @@
 :root[data-theme="dark"]{--bg:#15161a;--card:#1f2127;--tx:#ececE6;--mut:#9a9a92;--bd:#32343c;--ac:#ff7a59;--ac2:#6aa5ff;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1600px;margin:0 auto;height:calc(100vh - var(--nav-h,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:10px 14px}
+main{max-width:1600px;margin:0 auto;height:calc(100vh - var(--nav-h,0px) - var(--foot-h,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:10px 14px}
 h1{grid-column:1/-1;margin:0;font-size:18px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:0}
 .left,.side{display:flex;flex-direction:column;gap:10px;min-height:0}.side{overflow:auto}
 .pane{display:flex;flex-direction:column;gap:4px;min-height:0}.pane.sky{flex:1.3}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
 .cv{position:relative;flex:1;min-height:0}.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .m{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 9px}.m b{display:block;font-size:16px}.m span{font-size:11px;color:var(--mut)}.m.big b{color:var(--ac);font-size:21px}
 .ctl{display:grid;gap:7px}label{display:block;font-size:13px;color:var(--mut)}label b{color:var(--tx);float:right}
 input[type=range]{width:100%;accent-color:var(--ac)}select{width:100%;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
@@ -32,7 +32,7 @@ small{color:var(--mut)}.ct{font-size:12px;color:var(--mut)}.note small{font-size
 <div class="card pane"><span class="ct">Balanço de energia (% da energia do combustível)</span><div class="cv"><canvas id="c2"></canvas></div></div>
 </div></div>
 <div class="side"><div class="card"><div class="ctl" id="ctl"></div></div>
-<div class="card note"><small><b>Modelo:</b> ciclo Rankine com irreversibilidades na turbina e na bomba, com reaquecimento opcional. Propriedades da água e do vapor interpoladas de tabelas geradas com a formulação IAPWS-IF97. Combustão: ar estequiométrico pela composição elementar, PCI calculado a partir do PCS e da umidade, e rendimento da caldeira pelo método indireto (perdas na chaminé, na umidade e por radiação e cinzas). Gerador com η = 97 %, bomba com η = 85 % e ambiente a 25 °C. Valores de PCS e composição são típicos, e variam de combustível para combustível. É um modelo simplificado, ideal para estudo.</small></div></div>
+<div class="card note"><small><b>Modelo:</b> ciclo Rankine com irreversibilidades na turbina e na bomba, com reaquecimento opcional. Propriedades da água e do vapor interpoladas de tabelas geradas com a formulação IAPWS-IF97. Combustão: ar estequiométrico pela composição elementar, PCI calculado a partir do PCS e da umidade, e rendimento da caldeira pelo método indireto (perdas na chaminé, na umidade e por radiação e cinzas). Energia anual = potência líquida × horas de operação por ano. Gerador com η = 97 %, bomba com η = 85 % e ambiente a 25 °C. Valores de PCS e composição são típicos, e variam de combustível para combustível. É um modelo simplificado, ideal para estudo.</small></div></div>
 </main>
 <script>
 const $=id=>document.getElementById(id),nf=(v,d)=>v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -52,8 +52,8 @@ function expand(p1,h1,s1,p2,et){let h2s,T2s;if(s1<=sg(p2)){const x=(s1-sf(p2))/(
  const st=mk(p2,h1-et*(h1-h2s));st.T2s=T2s;return st}
 /* combustíveis: nome, C, H, O, N, S, cinzas (base seca), PCS seco (MJ/kg), umidade típica, excesso de ar típico, sólido, biogênico */
 const FU=[["Lenha ou cavaco",.50,.06,.43,0,0,.01,19.5,.25,.40,1,1],["Bagaço de cana",.47,.065,.44,0,0,.025,18.1,.50,.35,1,1],["Casca de arroz",.38,.05,.36,.005,0,.205,15.0,.10,.50,1,1],["Carvão mineral",.72,.048,.08,.015,.01,.127,29.0,.08,.20,1,0],["Carvão vegetal",.85,.03,.08,0,0,.04,31.0,.05,.30,1,1],["Resíduos sólidos urbanos",.45,.06,.32,.01,.005,.155,17.5,.35,.60,1,1],["Óleo combustível (BPF)",.875,.10,.005,0,.02,0,43.5,0,.15,0,0],["Gás natural",.749,.251,0,0,0,0,55.5,0,.10,0,0],["Biogás (60 % CH₄)",.44,.0886,.4714,0,0,0,19.6,0,.15,0,1]];
-const C=[["md","Vazão de vapor",1,200,1,30," kg/s"],["pb","Pressão da caldeira",1,20,.5,6.5," MPa"],["Tt","Temperatura do vapor",250,620,5,480," °C"],["pc","Pressão do condensador",5,100,1,10," kPa"],["et","Rendimento da turbina",70,95,1,82," %"],["rf","Pressão de reaquecimento",10,40,1,20," % da caldeira"],["M","Umidade do combustível",0,60,1,50," %"],["e","Excesso de ar",5,100,1,35," %"],["Tg","Temperatura dos gases na chaminé",100,350,5,180," °C"]];
-const EX=[["Cogeração com bagaço de cana",{fu:1,M:50,e:35,Tg:180,md:30,pb:6.5,Tt:480,pc:10,et:82,rh:0,rf:20}],["Termelétrica a carvão com reaquecimento",{fu:3,M:8,e:20,Tg:140,md:150,pb:16,Tt:540,pc:7,et:88,rh:1,rf:22}],["Caldeira industrial a lenha",{fu:0,M:25,e:40,Tg:200,md:5,pb:2,Tt:350,pc:20,et:75,rh:0,rf:20}],["Ciclo a vapor com gás natural",{fu:7,M:0,e:10,Tg:150,md:60,pb:12,Tt:540,pc:8,et:87,rh:0,rf:20}],["Usina de resíduos urbanos",{fu:5,M:35,e:60,Tg:200,md:20,pb:4,Tt:400,pc:10,et:80,rh:0,rf:20}]];
+const C=[["md","Vazão de vapor",1,200,1,30," kg/s"],["pb","Pressão da caldeira",1,20,.5,6.5," MPa"],["Tt","Temperatura do vapor",250,620,5,480," °C"],["pc","Pressão do condensador",5,100,1,10," kPa"],["et","Rendimento da turbina",70,95,1,82," %"],["rf","Pressão de reaquecimento",10,40,1,20," % da caldeira"],["M","Umidade do combustível",0,60,1,50," %"],["e","Excesso de ar",5,100,1,35," %"],["Tg","Temperatura dos gases na chaminé",100,350,5,180," °C"],["hop","Horas de operação por ano",1000,8760,10,5000," h/ano"]];
+const EX=[["Cogeração com bagaço de cana",{fu:1,M:50,e:35,Tg:180,md:30,pb:6.5,Tt:480,pc:10,et:82,rh:0,rf:20,hop:5000}],["Termelétrica a carvão com reaquecimento",{fu:3,M:8,e:20,Tg:140,md:150,pb:16,Tt:540,pc:7,et:88,rh:1,rf:22,hop:7500}],["Caldeira industrial a lenha",{fu:0,M:25,e:40,Tg:200,md:5,pb:2,Tt:350,pc:20,et:75,rh:0,rf:20,hop:6000}],["Ciclo a vapor com gás natural",{fu:7,M:0,e:10,Tg:150,md:60,pb:12,Tt:540,pc:8,et:87,rh:0,rf:20,hop:7000}],["Usina de resíduos urbanos",{fu:5,M:35,e:60,Tg:200,md:20,pb:4,Tt:400,pc:10,et:80,rh:0,rf:20,hop:7500}]];
 let h=`<div><label>Exemplo</label><select id="ex">${EX.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join("")}</select></div><div><label>Combustível</label><select id="fu">${FU.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join("")}</select></div>`;
 C.forEach(c=>h+=`<div><label>${c[1]} <b id="o${c[0]}"></b></label><input id="${c[0]}" type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${c[5]}"></div>`);
 h+=`<div><label><input type="checkbox" id="rh"> Usar reaquecimento (segunda passagem pela caldeira)</label></div>`;
@@ -100,7 +100,8 @@ function update(){
  C.forEach(q=>$("o"+q[0]).textContent=nf(P[q[0]],q[4]<1?1:0)+q[6]);
  const ex=c.E.sup!==undefined?"vapor superaquecido":nf(c.E.x,3),co2=mf*b.co2*3600/(Pel/1000);
  const M_=(l,v,k)=>`<div class="m ${k||""}"><span>${l}</span><b>${v}</b></div>`;
- $("mets").innerHTML=M_("Potência elétrica líquida",fP(Pel*1000),"big")+M_("Eficiência global",nf(eg*100,1)+" %","big")+M_("Eficiência do ciclo",nf(c.eta*100,1)+" %")+M_("Eficiência da caldeira",nf(b.eb*100,1)+" %")+M_("Consumo de combustível",nf(mf*3.6,mf*3.6<10?2:1)+" t/h")+
+ const Ea=Pel*P.hop,Ca=mf*3.6*P.hop;
+ $("mets").innerHTML=M_("Potência elétrica líquida",fP(Pel*1000),"big")+M_("Energia elétrica por ano",Ea>=1e6?nf(Ea/1e6,1)+" GWh/ano":nf(Ea/1e3,0)+" MWh/ano","big")+M_("Eficiência global",nf(eg*100,1)+" %")+M_("Eficiência do ciclo",nf(c.eta*100,1)+" %")+M_("Eficiência da caldeira",nf(b.eb*100,1)+" %")+M_("Consumo de combustível",nf(mf*3.6,mf*3.6<10?2:1)+" t/h")+M_("Combustível por ano",Ca>=1000?nf(Ca/1000,1)+" mil t/ano":nf(Ca,0)+" t/ano")+
   M_("Título na saída da turbina",ex)+M_("Calor rejeitado",fP(P.md*c.qc*1000))+M_("Consumo de vapor",nf(P.md*3600/Pel,2)+" kg/kWh")+M_("CO₂ emitido",nf(co2,0)+" kg/MWh"+(F[11]?" (biogênico)":""))+M_("PCI do combustível",nf(b.pci,1)+" MJ/kg");
  const ws=[];if(c.adj)ws.push(`Temperatura elevada para ${nf(c.Tt,0)} °C, para manter o vapor superaquecido`);
  if(c.E.sup===undefined&&c.E.x<.88)ws.push(`Título de ${nf(c.E.x,2)} na saída: risco de erosão nas pás (considere reaquecimento)`);

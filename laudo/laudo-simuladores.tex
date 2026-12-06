@@ -30,7 +30,7 @@
 \section{Introdu\c{c}\~ao e escopo}
 Este laudo documenta as metodologias, as hip\'oteses e as equa\c{c}\~oes implementadas em quatro simuladores interativos de gera\c{c}\~ao de energia, desenvolvidos como ferramentas did\'aticas e executados no navegador, em arquivos HTML independentes: o simulador de painel solar fotovoltaico, o de turbina e\'olica, o de usina hidrel\'etrica e o de caldeira com ciclo Rankine.
 
-Os quatro seguem a mesma l\'ogica: a partir de par\^ametros de entrada ajust\'aveis, calcula-se a pot\^encia instant\^anea e, por integra\c{c}\~ao num\'erica, a energia gerada em um per\'iodo (um dia, no solar, ou um ano, no e\'olico e no hidrel\'etrico). O simulador de caldeira converte o poder calor\'ifico de um combust\'ivel em eletricidade por meio de um ciclo a vapor, e informa a efici\^encia e as emiss\~oes de CO$_2$. Todos os c\'alculos usam o Sistema Internacional de Unidades, salvo onde indicado.
+Os quatro seguem a mesma l\'ogica: a partir de par\^ametros de entrada ajust\'aveis, calcula-se a pot\^encia instant\^anea e, por integra\c{c}\~ao num\'erica, a energia gerada em um per\'iodo (um dia, no solar, ou um ano, no e\'olico e no hidrel\'etrico). O simulador de caldeira converte o poder calor\'ifico de um combust\'ivel em eletricidade por meio de um ciclo a vapor, e informa a efici\^encia, a energia anual e as emiss\~oes de CO$_2$. Todos os c\'alculos usam o Sistema Internacional de Unidades, salvo onde indicado.
 
 \textbf{Natureza dos modelos.} Os modelos s\~ao simplificados e adequados a estudo, ensino e apresenta\c{c}\~ao. Eles reproduzem corretamente a ordem de grandeza e as tend\^encias dos fen\^omenos, mas n\~ao substituem ferramentas de projeto, dados de fabricantes, s\'eries medidas de irradia\c{c}\~ao, vento e vaz\~ao, nem estudos de viabilidade. As limita\c{c}\~oes de cada modelo est\~ao listadas ao final de sua se\c{c}\~ao.
 
@@ -565,6 +565,7 @@ Press\~ao de reaquecimento & $f_r$ & 10 a 40 \% de $p_b$ & 20\\
 Umidade do combust\'ivel & $U$ & 0 a 60 \% & 50\\
 Excesso de ar & $\varepsilon$ & 5 a 100 \% & 35\\
 Temperatura dos gases na chamin\'e & $T_g$ & 100 a 350\,$^\circ$C & 180\\
+Horas de opera\c{c}\~ao por ano & $h_{op}$ & 1000 a 8760 h/ano & 5000\\
 \bottomrule
 \end{tabular}
 \caption{Entradas do simulador de caldeira. Valores fixos: rendimento da bomba $\eta_b=0{,}85$, do gerador $\eta_g=0{,}97$ e temperatura ambiente $T_a=25\,^\circ$C. O reaquecimento retorna o vapor \`a temperatura $T_1$.}
@@ -649,20 +650,22 @@ q_c &= h_2-h_3\\
 \end{align}
 com todas as grandezas em kJ/kg de vapor.
 
-\subsection{Pot\^encia, consumo de combust\'ivel e emiss\~oes}
+\subsection{Pot\^encia, energia anual, consumo de combust\'ivel e emiss\~oes}
 A pot\^encia el\'etrica l\'iquida, a taxa de calor transferida ao vapor, a vaz\~ao de combust\'ivel e a efici\^encia global (do combust\'ivel \`a eletricidade) s\~ao
 \begin{align}
 P_{el} &= \eta_g\,\dot m\,(w_t-w_b)\\
 \dot Q_v &= \dot m\,q_{ent}\\
 \dot m_c &= \frac{\dot Q_v}{\eta_c\,1000\,PCI}\\
-\eta_{glob} &= \frac{P_{el}}{\dot m_c\,1000\,PCI}
+\eta_{glob} &= \frac{P_{el}}{\dot m_c\,1000\,PCI}\\
+E_{ano} &= P_{el}\,h_{op}\\
+M_{c,ano} &= 3{,}6\,\dot m_c\,h_{op}
 \end{align}
-com $P_{el}$ e $\dot Q_v$ em kW e $\dot m_c$ em kg/s. O consumo espec\'ifico de vapor \'e $3600\,\dot m/P_{el}$ (kg/kWh) e a emiss\~ao espec\'ifica de CO$_2$ \'e $3{,}6\cdot 10^{3}\,\dot m_c\,m_{CO_2}/(P_{el}/1000)$ (kg/MWh). Para os combust\'iveis de biomassa, o simulador indica que o CO$_2$ \'e biog\^enico.
+com $P_{el}$ e $\dot Q_v$ em kW, $\dot m_c$ em kg/s e $h_{op}$ em horas de opera\c{c}\~ao por ano; $E_{ano}$ resulta em kWh/ano e $M_{c,ano}$ em t/ano. O consumo espec\'ifico de vapor \'e $3600\,\dot m/P_{el}$ (kg/kWh) e a emiss\~ao espec\'ifica de CO$_2$ \'e $3{,}6\cdot 10^{3}\,\dot m_c\,m_{CO_2}/(P_{el}/1000)$ (kg/MWh). Para os combust\'iveis de biomassa, o simulador indica que o CO$_2$ \'e biog\^enico.
 
 O balan\c{c}o de energia exibido distribui a energia do combust\'ivel $\dot F=\dot m_c\,1000\,PCI$ em quatro parcelas: perdas da caldeira, $\dot F\,(1-\eta_c)$; calor rejeitado no condensador, $\dot m\,q_c$; perdas no gerador, $(1-\eta_g)\,\dot m\,(w_t-w_b)$; e eletricidade l\'iquida, $P_{el}$.
 
 \subsection{Exemplo de c\'alculo}
-Condi\c{c}\~oes padr\~ao: baga\c{c}o de cana com $U=50\,\%$, $\varepsilon=35\,\%$, $T_g=180\,^\circ$C, $\dot m=30\un{kg/s}$, $p_b=6{,}5\un{MPa}$, $T_1=480\,^\circ$C, $p_c=10\un{kPa}$, $\eta_t=82\,\%$, sem reaquecimento.
+Condi\c{c}\~oes padr\~ao: baga\c{c}o de cana com $U=50\,\%$, $\varepsilon=35\,\%$, $T_g=180\,^\circ$C, $\dot m=30\un{kg/s}$, $p_b=6{,}5\un{MPa}$, $T_1=480\,^\circ$C, $p_c=10\un{kPa}$, $\eta_t=82\,\%$, $h_{op}=5000\un{h/ano}$, sem reaquecimento.
 
 \textbf{PCI do combust\'ivel:}
 \begin{align*}
@@ -750,7 +753,16 @@ P_{el} &= 28\,950\un{kW} = 28{,}95\un{MW}
 e_{CO_2} &= \tfrac{3600\,\dot m_c\,m_{CO_2}}{P_{el}/1000} = \tfrac{3600\cdot 15{,}88\cdot 3{,}667\cdot 0{,}235}{28{,}95}\\
 e_{CO_2} &= 1701\un{kg/MWh}\quad(\text{biog\^enico})
 \end{align*}
-O simulador exibe $P_{el}=28{,}97\un{MW}$, valor $0{,}07\,\%$ acima do calculado aqui com as propriedades diretas da IAPWS-IF97, diferen\c{c}a atribu\'ivel \`a interpola\c{c}\~ao das tabelas. Os demais resultados (31,4\,\%; 0,909; 84,2\,\%; 25,6\,\%) coincidem. Dois outros casos tamb\'em foram conferidos contra o c\'alculo direto com a IAPWS-IF97: carv\~ao mineral com reaquecimento ($p_b=16\un{MPa}$, $T_1=540\,^\circ$C, $p_c=7\un{kPa}$, $\eta_t=88\,\%$, $f_r=22\,\%$), com $\eta_{ciclo}=39{,}9\,\%$ e $x=0{,}934$, e g\'as natural ($p_b=12\un{MPa}$, $T_1=540\,^\circ$C, $p_c=8\un{kPa}$, $\eta_t=87\,\%$), com $\eta_{ciclo}=36{,}4\,\%$ e $x=0{,}864$.
+\textbf{Energia e combust\'ivel anuais} (com $h_{op}=5000\un{h/ano}$):
+\begin{align*}
+E_{ano} &= P_{el}\,h_{op} = 28\,950\cdot 5000\\
+E_{ano} &= 144\,750\,000\un{kWh} = 144\,750\un{MWh} \approx 144{,}8\un{GWh/ano}
+\end{align*}
+\begin{align*}
+M_{c,ano} &= 3{,}6\,\dot m_c\,h_{op} = 3{,}6\cdot 15{,}88\cdot 5000\\
+M_{c,ano} &= 285\,840\un{t/ano}
+\end{align*}
+O simulador exibe $P_{el}=28{,}97\un{MW}$, valor $0{,}07\,\%$ acima do calculado aqui com as propriedades diretas da IAPWS-IF97, diferen\c{c}a atribu\'ivel \`a interpola\c{c}\~ao das tabelas. A energia anual exibida, 144,8 GWh/ano, coincide com o valor calculado aqui. Os demais resultados (31,4\,\%; 0,909; 84,2\,\%; 25,6\,\%) coincidem. Dois outros casos tamb\'em foram conferidos contra o c\'alculo direto com a IAPWS-IF97: carv\~ao mineral com reaquecimento ($p_b=16\un{MPa}$, $T_1=540\,^\circ$C, $p_c=7\un{kPa}$, $\eta_t=88\,\%$, $f_r=22\,\%$), com $\eta_{ciclo}=39{,}9\,\%$ e $x=0{,}934$, e g\'as natural ($p_b=12\un{MPa}$, $T_1=540\,^\circ$C, $p_c=8\un{kPa}$, $\eta_t=87\,\%$), com $\eta_{ciclo}=36{,}4\,\%$ e $x=0{,}864$.
 
 \subsection{Limita\c{c}\~oes}
 \begin{itemize}
@@ -760,6 +772,7 @@ O simulador exibe $P_{el}=28{,}97\un{MW}$, valor $0{,}07\,\%$ acima do calculado
 \item As propriedades s\~ao interpoladas de tabelas, com erro t\'ipico abaixo de $0{,}1\,\%$ nos casos conferidos. O modelo \'e subcr\'itico e limitado a $p_b\le 20\un{MPa}$.
 \item Os rendimentos da bomba (85\,\%) e do gerador (97\,\%) s\~ao fixos; o da turbina \'e informado pelo usu\'ario e constante ao longo da expans\~ao.
 \item As emiss\~oes consideram apenas o CO$_2$ da oxida\c{c}\~ao completa do carbono; n\~ao h\'a SO$_x$, NO$_x$ nem material particulado.
+\item As horas de opera\c{c}\~ao por ano s\~ao uma entrada do usu\'ario: n\~ao h\'a sazonalidade, paradas programadas nem opera\c{c}\~ao em carga parcial.
 \item A anima\c{c}\~ao da cena \'e esquem\'atica e n\~ao est\'a em escala.
 \end{itemize}
 
@@ -770,15 +783,15 @@ Os quatro simuladores compartilham a mesma estrutura de entradas ajust\'aveis e 
 \centering\small
 \begin{tabular}{llcc}
 \toprule
-Simulador & Equa\c{c}\~ao central & Pot\^encia & Energia ou efici\^encia\\
+Simulador & Equa\c{c}\~ao central & Pot\^encia & Energia\\
 \midrule
 Solar & $P=P_{stc}\,\tfrac{G_{poa}}{1000}[1+\gamma_T(T_c-25)]\,\eta_{sis}$ & 297 W & 2,29 kWh/dia\\
 E\'olico & $P=\tfrac{1}{2}\rho A v^3 C_p\,\eta$ & 961 kW & 10\,450 MWh/ano\\
 Hidrel\'etrico & $P=\eta_t\eta_g\rho g Q_t H_l$ & 3,75 MW & 21\,730 MWh/ano\\
-Caldeira (Rankine) & $\eta_{glob}=P_{el}/(\dot m_c\,PCI)$ & 29,0 MW & $\eta_{glob}=25{,}6\,\%$\\
+Caldeira (Rankine) & $E=P_{el}\,h_{op}$ & 29,0 MW & 144\,750 MWh/ano\\
 \bottomrule
 \end{tabular}
-\caption{S\'intese dos modelos e resultados nas condi\c{c}\~oes padr\~ao (que n\~ao descrevem uma instala\c{c}\~ao real).}
+\caption{S\'intese dos modelos e resultados nas condi\c{c}\~oes padr\~ao (que n\~ao descrevem uma instala\c{c}\~ao real). Para a caldeira, considerou-se baga\c{c}o de cana, 5000 h de opera\c{c}\~ao por ano e efici\^encia global de 25,6\,\%.}
 \label{tab:resumo}
 \end{table}
 
