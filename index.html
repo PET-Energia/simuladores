@@ -2,29 +2,13 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simuladores de energia | PET-Energia</title>
-<style>
-:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a63;--bd:#dedcd3;--ac:#2a6fdb;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#15161a;--card:#1f2127;--tx:#ececE6;--mut:#9a9a92;--bd:#32343c;--ac:#6aa5ff;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1000px;margin:0 auto;padding:28px 16px 40px}
-h1{margin:0 0 6px;font-size:30px}.lead{margin:0 0 26px;color:var(--mut);max-width:62ch}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.c{display:block;background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--k);border-radius:14px;padding:18px;color:inherit;text-decoration:none;transition:transform .12s,box-shadow .12s}
-.c:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.14)}
-.c .ic{font-size:34px}.c h2{margin:6px 0 4px;font-size:20px}.c p{margin:0 0 10px;color:var(--mut);font-size:14px}
-.c ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.c li{font-size:12px;background:var(--bg);border-radius:20px;padding:2px 10px;color:var(--mut)}
-.c .go{margin-top:12px;font-weight:600;color:var(--k);font-size:14px}
-.solar{--k:#e8890c}.eolico{--k:#0e9f8e}.hidro{--k:#1c86d9}.caldeira{--k:#d9482b}.laudo{--k:#7a6fd6}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}.top .lead{margin-bottom:26px}
-.chip{display:inline-flex;align-items:center}.chip picture{display:flex}.chip img{height:64px;display:block}
-.logos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--bd);color:var(--mut);font-size:13px;display:grid;gap:8px}footer a{color:var(--ac)}footer .chip img{height:50px}footer p{margin:0}
-</style></head><body>
+<link rel="stylesheet" href="shared/estilo.css">
+</head><body>
 <script src="shared/nav.js" data-base="./"></script>
-<main>
+<main class="inicio">
 <header class="top"><div><h1>Simuladores de energia</h1>
 <p class="lead">Ferramentas interativas para estudar como cada fonte gera eletricidade. Mude os parâmetros e veja o efeito na potência e na energia gerada.</p></div>
-<div class="logos"><span class="chip"><picture><source media="(prefers-color-scheme: dark)" srcset="shared/img/pet-dark.png"><img src="shared/img/pet.png" alt="Logo do PET"></picture></span><span class="chip"><picture><source media="(prefers-color-scheme: dark)" srcset="shared/img/unifei-dark.png"><img src="shared/img/unifei.png" alt="UNIFEI – Universidade Federal de Itajubá"></picture></span></div></header>
+<div class="logos"><span data-logo="pet"></span><span data-logo="unifei"></span></div></header>
 <section class="cards">
 <a class="c solar" href="solar/"><div class="ic">☀️</div><h2>Solar fotovoltaico</h2><p>Geração de um painel ao longo do dia, com posição do Sol, irradiância e temperatura da célula.</p>
 <ul><li>hora e dia do ano</li><li>inclinação e azimute</li><li>sombreamento</li><li>localização</li></ul><div class="go">Abrir simulador →</div></a>
@@ -37,8 +21,8 @@ footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--bd);color:var
 <a class="c laudo" href="laudo/laudo-simuladores.pdf"><div class="ic">📄</div><h2>Laudo técnico</h2><p>Metodologia, equações e exemplos de cálculo dos quatro simuladores, com as limitações de cada modelo.</p>
 <ul><li>PDF</li><li>equações</li><li>memorial de cálculo</li></ul><div class="go">Abrir laudo →</div></a>
 </section>
-<footer>
-<div class="logos"><span class="chip"><picture><source media="(prefers-color-scheme: dark)" srcset="shared/img/unifei-dark.png"><img src="shared/img/unifei.png" alt="UNIFEI – Universidade Federal de Itajubá"></picture></span><span class="chip"><picture><source media="(prefers-color-scheme: dark)" srcset="shared/img/pet-dark.png"><img src="shared/img/pet.png" alt="Logo do PET"></picture></span></div>
+<footer class="rodape">
+<div class="logos"><span data-logo="unifei"></span><span data-logo="pet"></span></div>
 <p><b>PET-Energia</b> · Universidade Federal de Itajubá (UNIFEI)</p>
 <p>🤖 Este site e os simuladores foram desenvolvidos com auxílio de inteligência artificial (Claude, da Anthropic).</p>
 <p>Os modelos são simplificados e servem para estudo e ensino, não para dimensionamento real. Detalhes no <a href="laudo/laudo-simuladores.pdf">laudo técnico</a>.</p>

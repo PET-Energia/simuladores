@@ -1,0 +1,169 @@
+/* ====================================================================
+   ESTILO COMUM — Simuladores de energia (PET-Energia · UNIFEI)
+   Todas as páginas (index.html da raiz e dos simuladores) usam este arquivo.
+   PARA MUDAR CORES, EDITE APENAS A SEÇÃO 1.
+   ==================================================================== */
+
+
+/* ==================================================================
+   SEÇÃO 1 — CORES  (edite aqui)
+   ================================================================== */
+
+/* 1a. MODO CLARO (padrão) */
+:root{
+  --bg:#f6f5f1;        /* fundo da página */
+  --card:#ffffff;      /* fundo dos cartões, da barra e do rodapé */
+  --tx:#1d1d1b;        /* texto principal */
+  --mut:#6b6a63;       /* texto secundário */
+  --bd:#dedcd3;        /* bordas */
+  --ac:#2a6fdb;        /* cor de destaque da página inicial */
+  --ac2:#e8890c;       /* cor secundária (marcadores dos gráficos) */
+
+  /* Cor das partes escuras das logos */
+  --logo-pet:#000000;      /* partes pretas da logo do PET */
+  --logo-unifei:#003070;   /* partes azul-marinho da logo da UNIFEI */
+  color-scheme:light;
+}
+
+/* 1b. Cor de destaque de cada simulador (modo claro) */
+html[data-sim="solar"]{--ac:#e8890c;--ac2:#2a6fdb}
+html[data-sim="eolico"]{--ac:#0e9f8e;--ac2:#2a6fdb}
+html[data-sim="hidreletrico"]{--ac:#1c86d9;--ac2:#e8890c}
+html[data-sim="caldeira"]{--ac:#d9482b;--ac2:#2a6fdb}
+
+/* 1c. Cor da faixa superior dos cartões da página inicial */
+.c.solar{--k:#e8890c}
+.c.eolico{--k:#0e9f8e}
+.c.hidro{--k:#1c86d9}
+.c.caldeira{--k:#d9482b}
+.c.laudo{--k:#7a6fd6}
+
+/* 1d. MODO ESCURO (ativado pelo tema do sistema/navegador) */
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15161a;
+    --card:#1f2127;
+    --tx:#ececE6;
+    --mut:#9a9a92;
+    --bd:#32343c;
+    --ac:#6aa5ff;
+    --ac2:#ffa726;
+
+    /* Logos no modo escuro: um cinza claro (não branco). Mais claro = valor maior. */
+    --logo-pet:#b0b5bc;      /* partes pretas da logo do PET */
+    --logo-unifei:#b4bfd0;   /* partes azul-marinho da logo da UNIFEI */
+    color-scheme:dark;
+  }
+  html[data-sim="solar"]{--ac:#ffa726;--ac2:#6aa5ff}
+  html[data-sim="eolico"]{--ac:#2fd1bd;--ac2:#6aa5ff}
+  html[data-sim="hidreletrico"]{--ac:#4db3ff;--ac2:#ffa726}
+  html[data-sim="caldeira"]{--ac:#ff7a59;--ac2:#6aa5ff}
+}
+
+
+/* ==================================================================
+   SEÇÃO 2 — BASE
+   ================================================================== */
+*{box-sizing:border-box}
+:root{--nav-h:40px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html[data-sim]{--foot-h:34px}               /* altura do rodapé fino dos simuladores */
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+small{color:var(--mut)}
+
+
+/* ==================================================================
+   SEÇÃO 3 — LOGOS (a cor das partes escuras vem das variáveis da Seção 1)
+   ================================================================== */
+.logo{position:relative;display:inline-block;line-height:0;height:var(--logo-h,28px)}
+.logo img{display:block;height:100%;width:auto}
+.logo .tinta{position:absolute;inset:0}
+.logo-pet .tinta{background:var(--logo-pet);
+  -webkit-mask:url("img/pet-mascara.png") center/100% 100% no-repeat;mask:url("img/pet-mascara.png") center/100% 100% no-repeat}
+.logo-unifei .tinta{background:var(--logo-unifei);
+  -webkit-mask:url("img/unifei-mascara.png") center/100% 100% no-repeat;mask:url("img/unifei-mascara.png") center/100% 100% no-repeat}
+
+
+/* ==================================================================
+   SEÇÃO 4 — BARRA DE NAVEGAÇÃO E RODAPÉ FINO
+   ================================================================== */
+.sim-nav{height:var(--nav-h);display:flex;gap:4px;align-items:center;padding:0 14px;background:var(--card);
+  border-bottom:1px solid var(--bd);font:14px system-ui,sans-serif;overflow-x:auto;white-space:nowrap}
+.sim-nav a{color:var(--mut);text-decoration:none;padding:5px 12px;border-radius:8px}
+.sim-nav a:hover{color:var(--tx)}
+.sim-nav a.on{background:var(--ac);color:#fff}
+.sim-nav a.brand{padding:0 10px 0 0}.sim-nav a.brand:hover{background:none}
+.sim-nav .logo{--logo-h:28px}
+@media (prefers-color-scheme:dark){.sim-nav a.on{color:#111}}
+
+.sim-foot{min-height:var(--foot-h,34px);display:flex;align-items:center;gap:12px;padding:3px 14px;background:var(--card);
+  border-top:1px solid var(--bd);font:12px system-ui,sans-serif;color:var(--mut)}
+.sim-foot .logo{--logo-h:22px}
+.sim-foot .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){.sim-foot{flex-wrap:wrap;padding:8px 14px}.sim-foot .t{white-space:normal}}
+
+
+/* ==================================================================
+   SEÇÃO 5 — SIMULADORES (layout de tela única)
+   ================================================================== */
+html[data-sim] main{max-width:1600px;margin:0 auto;
+  height:calc(100vh - var(--nav-h) - var(--foot-h,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:10px 14px}
+html[data-sim] h1{grid-column:1/-1;margin:0;font-size:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:0}
+.left,.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.side{overflow:auto}
+.pane{display:flex;flex-direction:column;gap:4px;min-height:0}
+.pane.sky{flex:1.3}.pane.ch{flex:1}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+.cv{position:relative;flex:1;min-height:0}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+html[data-sim="caldeira"] .grid{grid-template-columns:repeat(6,1fr)}
+.m{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:5px 9px}
+.m b{display:block;font-size:16px}
+.m span{font-size:11px;color:var(--mut)}
+.m.big b{color:var(--ac);font-size:21px}
+.ctl{display:grid;gap:7px}
+label{display:block;font-size:13px;color:var(--mut)}
+label b{color:var(--tx);float:right}
+input[type=range]{width:100%;accent-color:var(--ac)}
+select{width:100%;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);color:#111;border-color:var(--ac);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ct{font-size:12px;color:var(--mut)}
+.note small{font-size:11px;line-height:1.3}
+@media (max-width:900px){
+  html[data-sim] main{display:block;height:auto}
+  .left,.side{margin-bottom:10px}
+  .cv{flex:none;height:260px}
+  html[data-sim] .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .row2{display:block}.row2 .card{margin-bottom:10px}
+  .pane.sky,.pane.ch{flex:none}
+}
+
+
+/* ==================================================================
+   SEÇÃO 6 — PÁGINA INICIAL
+   ================================================================== */
+main.inicio{max-width:1000px;margin:0 auto;padding:28px 16px 40px;font-size:16px;line-height:1.5}
+main.inicio h1{margin:0 0 6px;font-size:30px}
+.lead{margin:0 0 26px;color:var(--mut);max-width:62ch}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.logos{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logos .logo{--logo-h:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.c{display:block;background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--k);border-radius:14px;padding:18px;
+  color:inherit;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.c:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.c .ic{font-size:34px}
+.c h2{margin:6px 0 4px;font-size:20px}
+.c p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.c ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.c li{font-size:12px;background:var(--bg);border-radius:20px;padding:2px 10px;color:var(--mut)}
+.c .go{margin-top:12px;font-weight:600;color:var(--k);font-size:14px}
+footer.rodape{margin-top:34px;padding-top:18px;border-top:1px solid var(--bd);color:var(--mut);font-size:13px;display:grid;gap:8px}
+footer.rodape a{color:var(--ac)}
+footer.rodape p{margin:0}
+footer.rodape .logos .logo{--logo-h:50px}
