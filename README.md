@@ -14,9 +14,11 @@ shared/img/                             logos do PET e da UNIFEI
 
 ## Mudar cores
 Edite só a **Seção 1** de `shared/estilo.css`:
-- modo claro (`:root`) e modo escuro (`@media (prefers-color-scheme:dark)`);
+- fundos, textos e bordas (`:root`);
 - cor de destaque de cada simulador (`html[data-sim="..."]`);
-- cor das partes escuras das logos (`--logo-pet` e `--logo-unifei`), que no modo escuro é um cinza claro.
+- cor da identidade do site (`--marca`, azul da UNIFEI).
+
+A paleta é clara de propósito: as logos originais do PET (preto) e da UNIFEI (azul-marinho) têm o maior contraste sobre fundos brancos ou muito claros.
 
 ## Testar localmente
 ```bash

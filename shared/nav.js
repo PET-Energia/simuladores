@@ -18,8 +18,8 @@
   const emSimulador = ROTAS.some(dentro);
   const ehSimulador = document.documentElement.hasAttribute("data-sim");
 
-  /* A logo é uma imagem colorida + uma "tinta" cuja cor vem do CSS (ver estilo.css, seção 1). */
-  const logo = nome => `<span class="logo logo-${nome}" role="img" aria-label="${ALT[nome]}"><img src="${base}shared/img/${nome}-cor.png" alt=""><span class="tinta"></span></span>`;
+  /* Logos originais (shared/img/pet.png e unifei.png); o tamanho vem do CSS */
+  const logo = nome => `<img class="logo" src="${base}shared/img/${nome}.png" alt="${ALT[nome]}">`;
 
   const icone = document.createElement("link");
   icone.rel = "icon"; icone.href = base + "shared/img/pet.png";
