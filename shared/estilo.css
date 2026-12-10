@@ -26,6 +26,7 @@
   /* Destaque padrão e secundário (usados na página inicial e como base dos simuladores) */
   --ac:#003a78;
   --ac2:#1c5fb8;       /* marcadores nos gráficos */
+  --on-ac:#ffffff;     /* texto sobre a cor de destaque (aba ativa, botão principal) */
   color-scheme:light;
 }
 
@@ -37,13 +38,40 @@
   --c-hidro:#1273bb;
   --c-caldeira:#cc3a1d;
   --c-laudo:#6558c8;
+  --c-azul2:#1c5fb8;   /* cor secundária dos gráficos */
+}
+
+/* ------------------------------------------------------------------
+   TEMA ESCURO (botão na barra de navegação; nav.js põe data-tema="dark" no <html>)
+   Paleta: fundo #172B3A · cartões #263D4D · secundário #344B5B ·
+           texto #F1F5F9 · texto secundário #B9C8D4 · destaque #50A9DD
+   As cores dos simuladores ficam mais claras para manter o contraste no fundo escuro.
+   ------------------------------------------------------------------ */
+html[data-tema="dark"]{
+  --bg:#172B3A;
+  --card:#263D4D;
+  --sec:#344B5B;      /* fundo secundário */
+  --tx:#F1F5F9;
+  --mut:#B9C8D4;
+  --bd:#344B5B;
+  --marca:#50A9DD;
+  --ac:#50A9DD;
+  --ac2:#ffa726;
+  --on-ac:#10202c;
+  --c-solar:#f5a02e;
+  --c-eolico:#2fd1bd;
+  --c-hidro:#5ab4f2;
+  --c-caldeira:#ff7a59;
+  --c-laudo:#a79bff;
+  --c-azul2:#7db8ff;
+  color-scheme:dark;
 }
 
 /* Cor de destaque de cada simulador (números grandes, sliders, linhas dos gráficos) */
-html[data-sim="solar"]{--ac:var(--c-solar);--ac2:#1c5fb8}
-html[data-sim="eolico"]{--ac:var(--c-eolico);--ac2:#1c5fb8}
+html[data-sim="solar"]{--ac:var(--c-solar);--ac2:var(--c-azul2)}
+html[data-sim="eolico"]{--ac:var(--c-eolico);--ac2:var(--c-azul2)}
 html[data-sim="hidreletrico"]{--ac:var(--c-hidro);--ac2:var(--c-solar)}
-html[data-sim="caldeira"]{--ac:var(--c-caldeira);--ac2:#1c5fb8}
+html[data-sim="caldeira"]{--ac:var(--c-caldeira);--ac2:var(--c-azul2)}
 
 /* Faixa colorida no topo dos cartões da página inicial */
 .c.solar{--k:var(--c-solar)}
@@ -68,6 +96,10 @@ small{color:var(--mut)}
    SEÇÃO 3 — LOGOS (imagens originais, sem recolorir)
    ================================================================== */
 .logo{display:block;height:var(--logo-h,28px);width:auto}
+.logo-escuro{display:none}                                   /* logo branca da UNIFEI: só no tema escuro */
+html[data-tema="dark"] .logo-claro{display:none}
+html[data-tema="dark"] .logo-escuro{display:block}
+html[data-tema="dark"] .logo-pet{background:#F1F5F9;border-radius:8px;padding:2px 5px}   /* logo do PET tem partes pretas: ganha um fundo claro */
 
 
 /* ==================================================================
@@ -77,8 +109,11 @@ small{color:var(--mut)}
   border-top:3px solid var(--marca);border-bottom:1px solid var(--bd);font:14px system-ui,sans-serif;overflow-x:auto;white-space:nowrap}
 .sim-nav a{color:var(--mut);text-decoration:none;padding:5px 12px;border-radius:8px}
 .sim-nav a:hover{color:var(--tx)}
-.sim-nav a.on{background:var(--ac);color:#fff}   /* --ac = cor do simulador (ou azul da UNIFEI no Início) */
+.sim-nav a.on{background:var(--ac);color:var(--on-ac)}   /* --ac = cor do simulador (ou azul da UNIFEI no Início) */
 .sim-nav a.brand{padding:0 10px 0 0;display:flex;align-items:center}.sim-nav a.brand:hover{background:none}
+.sim-nav .tema{margin-left:auto;flex:none;font:inherit;padding:4px 10px;background:transparent;color:var(--mut);border:1px solid var(--bd)}
+.sim-nav .tema:hover{color:var(--tx);border-color:var(--mut)}
+@media (max-width:600px){.sim-nav .tema .tx{display:none}}
 .sim-nav .logo{--logo-h:26px}
 
 .sim-foot{min-height:var(--foot-h,34px);display:flex;align-items:center;gap:14px;padding:3px 14px;background:var(--card);
@@ -115,7 +150,7 @@ label b{color:var(--tx);float:right}
 input[type=range]{width:100%;accent-color:var(--ac)}
 select{width:100%;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 button{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
-button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.p{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ct{font-size:12px;color:var(--mut)}
 .note small{font-size:11px;line-height:1.3}
@@ -142,6 +177,7 @@ main.inicio h1{margin:0 0 6px;font-size:30px;color:var(--marca)}
 .c{display:block;background:var(--card);border:1px solid var(--bd);border-top:5px solid var(--k);border-radius:14px;padding:18px;
   color:inherit;text-decoration:none;transition:transform .12s,box-shadow .12s}
 .c:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,30,80,.14)}
+html[data-tema="dark"] .c:hover{box-shadow:0 8px 22px rgba(0,0,0,.4)}
 .c .ic{font-size:34px}
 .c h2{margin:6px 0 4px;font-size:20px}
 .c p{margin:0 0 10px;color:var(--mut);font-size:14px}
