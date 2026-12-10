@@ -96,10 +96,9 @@ small{color:var(--mut)}
    SEÇÃO 3 — LOGOS (imagens originais, sem recolorir)
    ================================================================== */
 .logo{display:block;height:var(--logo-h,28px);width:auto}
-.logo-escuro{display:none}                                   /* logo branca da UNIFEI: só no tema escuro */
+.logo-escuro{display:none}                                   /* versões brancas das logos (PET e UNIFEI): só no tema escuro */
 html[data-tema="dark"] .logo-claro{display:none}
 html[data-tema="dark"] .logo-escuro{display:block}
-html[data-tema="dark"] .logo-pet{background:#F1F5F9;border-radius:8px;padding:2px 5px}   /* logo do PET tem partes pretas: ganha um fundo claro */
 
 
 /* ==================================================================

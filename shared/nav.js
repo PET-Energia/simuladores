@@ -8,7 +8,12 @@
      Vale o tema que a pessoa escolheu no botão da barra (fica salvo no navegador);
      se nunca escolheu, segue o tema do sistema. O CSS lê html[data-tema="dark"]. */
   const CHAVE = "tema-simuladores";
-  const guardado = () => { try { const t = localStorage.getItem(CHAVE); return t === "dark" || t === "light" ? t : null; } catch { return null; } };
+  const valido = t => t === "dark" || t === "light" ? t : null;
+  /* Alguns navegadores bloqueiam o localStorage (arquivo aberto direto do disco, modo restrito).
+     Nesse caso o tema viaja na URL (?tema=dark) de uma página para outra. */
+  const armazenamentoOk = (() => { try { localStorage.setItem(CHAVE + "-t", "1"); localStorage.removeItem(CHAVE + "-t"); return true; } catch { return false; } })();
+  const daURL = valido(new URLSearchParams(location.search).get("tema"));
+  const guardado = () => { if (!armazenamentoOk) return daURL; try { return valido(localStorage.getItem(CHAVE)); } catch { return null; } };
   const escuroSistema = matchMedia("(prefers-color-scheme: dark)");
   const temaInicial = () => guardado() || (escuroSistema.matches ? "dark" : "light");
   document.documentElement.dataset.tema = temaInicial();
@@ -27,12 +32,11 @@
   const emSimulador = ROTAS.some(dentro);
   const ehSimulador = document.documentElement.hasAttribute("data-sim");
 
-  /* Logos originais (shared/img/pet.png e unifei.png); o tamanho vem do CSS.
-     A UNIFEI tem duas versões (colorida e branca); o CSS mostra a certa para cada tema. */
-  const logo = nome => nome === "unifei"
-    ? `<img class="logo logo-claro" src="${base}shared/img/unifei.png" alt="${ALT.unifei}">` +
-      `<img class="logo logo-escuro" src="${base}shared/img/unifei-branco.png" alt="${ALT.unifei}">`
-    : `<img class="logo logo-${nome}" src="${base}shared/img/${nome}.png" alt="${ALT[nome]}">`;
+  /* Logos (shared/img): cada uma tem a versão colorida (pet.png, unifei.png) e a branca para o
+     tema escuro (pet-branco.png, unifei-branco.png); o CSS mostra a certa. O tamanho vem do CSS. */
+  const logo = nome =>
+    `<img class="logo logo-claro" src="${base}shared/img/${nome}.png" alt="${ALT[nome]}">` +
+    `<img class="logo logo-escuro" src="${base}shared/img/${nome}-branco.png" alt="${ALT[nome]}">`;
 
   const icone = document.createElement("link");
   icone.rel = "icon"; icone.href = base + "shared/img/pet.png";
@@ -46,6 +50,17 @@
       return `<a href="${base}${r.href}"${ativo ? ' class="on"' : ""}>${r.nome}</a>`;
     }).join("") + `<button type="button" class="tema"></button>`;
   document.body.prepend(nav);
+
+  /* Sem localStorage: os links internos levam o tema escolhido na URL */
+  const religar = t => {
+    if (armazenamentoOk) return;
+    document.querySelectorAll("a[href]").forEach(a => {
+      const h = a.getAttribute("href");
+      if (!h || /^([a-z]+:|#)/i.test(h) || /\.pdf($|\?)/i.test(h)) return;
+      const u = new URL(h, location.href); u.searchParams.set("tema", t); a.setAttribute("href", u.pathname + u.search + u.hash);
+    });
+  };
+  religar(document.documentElement.dataset.tema);
 
   /* Botão de tema (à direita da barra): mostra para qual tema vai mudar */
   const botao = nav.querySelector(".tema");
@@ -63,6 +78,7 @@
     const novo = document.documentElement.dataset.tema === "dark" ? "light" : "dark";
     try { localStorage.setItem(CHAVE, novo); } catch {}
     aplicar(novo);
+    if (!armazenamentoOk) { religar(novo); const u = new URL(location.href); u.searchParams.set("tema", novo); history.replaceState(null, "", u); }
   });
   escuroSistema.addEventListener("change", () => { if (!guardado()) aplicar(temaInicial()); });
   mostrar();
@@ -70,6 +86,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     /* Marcadores <span data-logo="pet"> ou "unifei" viram logos */
     document.querySelectorAll("[data-logo]").forEach(el => { el.outerHTML = logo(el.dataset.logo); });
+    religar(document.documentElement.dataset.tema);   /* links do corpo da página (cartões do Início) */
     if (ehSimulador) {
       const f = document.createElement("footer");
       f.className = "sim-foot";
