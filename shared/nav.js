@@ -32,11 +32,13 @@
   const emSimulador = ROTAS.some(dentro);
   const ehSimulador = document.documentElement.hasAttribute("data-sim");
 
-  /* Logos (shared/img): cada uma tem a versão colorida (pet.png, unifei.png) e a branca para o
-     tema escuro (pet-branco.png, unifei-branco.png); o CSS mostra a certa. O tamanho vem do CSS. */
-  const logo = nome =>
-    `<img class="logo logo-claro" src="${base}shared/img/${nome}.png?v=5" alt="${ALT[nome]}">` +
-    `<img class="logo logo-escuro" src="${base}shared/img/${nome}-branco.png?v=5" alt="${ALT[nome]}">`;
+  /* Logos (shared/img): a do PET é uma só (pet.png, com contorno branco, serve nos dois temas).
+     A da UNIFEI tem a versão colorida (unifei.png) e a branca para o tema escuro (unifei-branco.png);
+     o CSS mostra a certa. O tamanho vem do CSS. */
+  const logo = nome => nome === "pet"
+    ? `<img class="logo" src="${base}shared/img/pet.png?v=6" alt="${ALT[nome]}">`
+    : `<img class="logo logo-claro" src="${base}shared/img/${nome}.png?v=6" alt="${ALT[nome]}">` +
+      `<img class="logo logo-escuro" src="${base}shared/img/${nome}-branco.png?v=6" alt="${ALT[nome]}">`;
 
   const icone = document.createElement("link");
   icone.rel = "icon"; icone.href = base + "shared/img/pet.png";
