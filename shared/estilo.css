@@ -19,6 +19,9 @@
   --tx:#1b2433;        /* texto principal */
   --mut:#5b6578;       /* texto secundário */
   --bd:#d8deea;        /* bordas */
+  --sec:#e8edf5;       /* fundo secundário (área dos mapas) */
+  --ok:#1a7a42;        /* verde: dentro do limite */
+  --bad:#c62f2f;       /* vermelho: acima do limite */
 
   /* Identidade do site (azul da UNIFEI): título, aba ativa, links, linha da barra */
   --marca:#003a78;
@@ -37,6 +40,7 @@
   --c-eolico:#0a8274;
   --c-hidro:#1273bb;
   --c-caldeira:#cc3a1d;
+  --c-poluentes:#7b4bc4;
   --c-laudo:#6558c8;   /* destaque do aviso do laudo, no rodapé da página inicial */
   --c-azul2:#1c5fb8;   /* cor secundária dos gráficos */
 }
@@ -54,6 +58,8 @@ html[data-tema="dark"]{
   --tx:#F1F5F9;
   --mut:#B9C8D4;
   --bd:#344B5B;
+  --ok:#4fd18b;
+  --bad:#ff8a8a;
   --marca:#50A9DD;
   --ac:#50A9DD;
   --ac2:#ffa726;
@@ -62,6 +68,7 @@ html[data-tema="dark"]{
   --c-eolico:#2fd1bd;
   --c-hidro:#5ab4f2;
   --c-caldeira:#ff7a59;
+  --c-poluentes:#b89af0;
   --c-laudo:#a79bff;
   --c-azul2:#7db8ff;
   color-scheme:dark;
@@ -72,12 +79,14 @@ html[data-sim="solar"]{--ac:var(--c-solar);--ac2:var(--c-azul2)}
 html[data-sim="eolico"]{--ac:var(--c-eolico);--ac2:var(--c-azul2)}
 html[data-sim="hidreletrico"]{--ac:var(--c-hidro);--ac2:var(--c-solar)}
 html[data-sim="caldeira"]{--ac:var(--c-caldeira);--ac2:var(--c-azul2)}
+html[data-sim="poluentes"]{--ac:var(--c-poluentes);--ac2:var(--c-azul2)}
 
 /* Faixa colorida no topo dos cartões da página inicial */
 .c.solar{--k:var(--c-solar)}
 .c.eolico{--k:var(--c-eolico)}
 .c.hidro{--k:var(--c-hidro)}
 .c.caldeira{--k:var(--c-caldeira)}
+.c.poluentes{--k:var(--c-poluentes)}
 
 
 /* ==================================================================
@@ -164,6 +173,23 @@ button.p{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-wei
   .pane.sky,.pane.ch{flex:none}
 }
 
+
+/* Simulador de poluentes: controles em duas colunas, para a tela inteira caber sem rolagem */
+html[data-sim="poluentes"] .ctl{grid-template-columns:1fr 1fr;gap:8px 14px}
+html[data-sim="poluentes"] .ctl label{font-size:12px;white-space:nowrap}
+html[data-sim="poluentes"] .ctl .wide{grid-column:1/-1}
+html[data-sim="poluentes"] .ctl select{padding:5px 6px;font-size:13px}
+html[data-sim="poluentes"] .m span{display:block}
+html[data-sim="poluentes"] .m b{color:var(--ac);font-size:18px;white-space:nowrap}
+html[data-sim="poluentes"] .m.ok b{color:var(--ok)}
+html[data-sim="poluentes"] .m.bad b{color:var(--bad)}
+html[data-sim="poluentes"] .m .s{min-height:2.6em;line-height:1.3}
+html[data-sim="poluentes"] .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:2px 14px;flex-wrap:wrap}
+html[data-sim="poluentes"] .leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap}
+html[data-sim="poluentes"] .leg i{width:110px;height:8px;border-radius:4px;
+  background:linear-gradient(90deg,rgb(70,150,230),rgb(40,190,150) 35%,rgb(240,200,50) 60%,rgb(240,130,40) 80%,rgb(220,50,40))}
+html[data-sim="poluentes"] #top{cursor:crosshair;touch-action:pan-y}
+@media (max-width:900px){html[data-sim="poluentes"] .m .s{min-height:0}}
 
 /* ==================================================================
    SEÇÃO 6 — PÁGINA INICIAL

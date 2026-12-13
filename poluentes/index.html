@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-sim="poluentes"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de dispersão de poluentes</title>
+<link rel="stylesheet" href="../shared/estilo.css?v=8"></head><body>
+<script src="../shared/nav.js?v=8" data-base="../"></script><main>
+<h1>🏭 Simulador de dispersão de poluentes</h1>
+<div class="left">
+<div class="card pane sky">
+<div class="hd"><span class="ct">Vista de cima: concentração no solo · contorno: limite de comparação · arraste para mover o receptor (vento da esquerda para a direita)</span>
+<span class="leg"><span>1/1000 do máx.</span><i></i><span>máx.</span></span></div>
+<div class="cv"><canvas id="top"></canvas></div></div>
+<div class="grid" id="mets"></div>
+<div class="row2">
+<div class="card pane"><span class="ct">Vista lateral (y = 0, vertical ampliada) · tracejado: altura efetiva</span><div class="cv"><canvas id="side"></canvas></div></div>
+<div class="card pane"><span class="ct">Concentração no solo ao longo do eixo da pluma</span><div class="cv"><canvas id="chart"></canvas></div></div>
+</div></div>
+<div class="side"><div class="card"><div class="ctl" id="ctl"></div></div>
+<div class="card note"><small><b>Modelo:</b> pluma gaussiana contínua (fonte pontual, terreno plano), com elevação da pluma de Briggs e σ<sub>y</sub> e σ<sub>z</sub> de Briggs (rural e urbano) para cada classe de estabilidade de Pasquill. Sem reações químicas, deposição ou camada de mistura; mais confiável para vento acima de 1 m/s e distâncias de algumas centenas de metros a poucas dezenas de quilômetros. As cores seguem escala logarítmica de três décadas.</small></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement;
+const col=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const fmt=v=>!isFinite(v)?'—':(v===0?'0':v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toPrecision(2)).replace('.',',');
+const dist=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km':Math.round(v)+' m';
+
+/* ---------- parâmetros ---------- */
+const V={Q:100,u:4,hs:60,d:2,vs:12,Ts:150,Ta:25,X:5000,lim:100,cls:'D',ter:'rural'};
+const P=[['Q','Emissão Q','g/s',1,500,1],['u','Vento a 10 m','m/s',1,15,.5],['hs','Altura da chaminé','m',10,200,1],
+ ['d','Diâmetro interno','m',.5,6,.1],['vs','Veloc. dos gases','m/s',3,30,.5],['Ts','Temp. dos gases','°C',30,400,5],
+ ['Ta','Temp. ambiente','°C',-5,40,1],['X','Alcance do mapa','m',500,20000,100],['lim','Limite de comparação','µg/m³',1,1000,1]];
+let rx=1000, ry=0, Ymap=1250;   /* receptor (m) e meia-largura do mapa (m) */
+
+/* σy = ay·x·(1+by·x)^-1/2 ; σz = az·x·(1+bz·x)^ez   [ay, by, az, bz, ez] */
+const R={A:[.22,1e-4,.20,0,0],B:[.16,1e-4,.12,0,0],C:[.11,1e-4,.08,2e-4,-.5],D:[.08,1e-4,.06,15e-4,-.5],E:[.06,1e-4,.03,3e-4,-1],F:[.04,1e-4,.016,3e-4,-1]};
+const U={A:[.32,4e-4,.24,1e-3,.5],B:[.32,4e-4,.24,1e-3,.5],C:[.22,4e-4,.20,0,0],D:[.16,4e-4,.14,3e-4,-.5],E:[.11,4e-4,.08,15e-4,-.5],F:[.11,4e-4,.08,15e-4,-.5]};
+const PU={rural:{A:.07,B:.07,C:.10,D:.15,E:.35,F:.55},urban:{A:.15,B:.15,C:.20,D:.25,E:.30,F:.30}};
+
+function model(){
+  const g=9.81,Ta=V.Ta+273.15,Ts=V.Ts+273.15;
+  const us=Math.max(1,V.u*Math.pow(V.hs/10,PU[V.ter][V.cls]));            /* vento na altura da chaminé */
+  const F=Math.max(0,g*V.vs*V.d*V.d/4*(Ts-Ta)/Ts);                        /* fluxo de empuxo (m⁴/s³) */
+  let dh;
+  if(V.cls==='E'||V.cls==='F'){const s=g/Ta*(V.cls==='E'?.02:.035);dh=2.6*Math.cbrt(F/(us*s))}
+  else dh=F<55?21.425*Math.pow(F,.75)/us:38.71*Math.pow(F,.6)/us;          /* Briggs */
+  return {us,F,dh,H:V.hs+dh,t:(V.ter==='rural'?R:U)[V.cls]};
+}
+/* concentração em µg/m³ no ponto (x, y, z) */
+function conc(m,x,y,z){
+  if(x<=1)return 0;const t=m.t;
+  const sy=t[0]*x/Math.sqrt(1+t[1]*x), sz=t[2]*x*Math.pow(1+t[3]*x,t[4]);
+  const k=V.Q/(2*Math.PI*m.us*sy*sz)*Math.exp(-y*y/(2*sy*sy));
+  return 1e6*k*(Math.exp(-Math.pow(z-m.H,2)/(2*sz*sz))+Math.exp(-Math.pow(z+m.H,2)/(2*sz*sz)));
+}
+
+/* ---------- desenho ---------- */
+/* ajusta o canvas ao tamanho real do painel (o layout enche a tela, então o desenho segue o painel) */
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+const S=[[0,70,150,230],[.35,40,190,150],[.6,240,200,50],[.8,240,130,40],[1,220,50,40]];
+function ramp(t){for(let i=1;i<S.length;i++)if(t<=S[i][0]){const a=S[i-1],b=S[i],f=(t-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f]}return [220,50,40]}
+/* pinta o campo f (gw×gh) em escala log de 3 décadas e traça o contorno do limite */
+function paint(ctx,f,gw,gh,W,H,cm){
+  const oc=document.createElement('canvas');oc.width=gw;oc.height=gh;const o=oc.getContext('2d'),im=o.createImageData(gw,gh);
+  for(let k=0;k<f.length;k++){const t=cm>0&&f[k]>0?Math.min(1,Math.max(0,(Math.log10(f[k]/cm)+3)/3)):0;const [r,g,b]=ramp(t);im.data.set([r,g,b,Math.min(1,t*4)*255],k*4)}
+  o.putImageData(im,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(oc,0,0,W,H);
+  ctx.fillStyle=col('--tx');let n=0;const cw=W/gw,ch=H/gh;
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const a=f[j*gw+i]>=V.lim;if(a)n++;
+    if((i<gw-1&&a!==(f[j*gw+i+1]>=V.lim))||(j<gh-1&&a!==(f[(j+1)*gw+i]>=V.lim)))ctx.fillRect((i+1)*cw-cw/2,(j+1)*ch-ch/2,cw+.6,ch+.6)}
+  return n;
+}
+function xaxis(ctx,W,y,X){ctx.fillStyle=col('--mut');ctx.font='11px system-ui,sans-serif';for(let i=0;i<=4;i++){ctx.textAlign=i===0?'left':i===4?'right':'center';ctx.fillText(dist(i/4*X),i/4*W,y)}}
+
+/* Mapa de cima: ocupa todo o painel; a escala é a mesma nos dois eixos (m/pixel),
+   então a meia-largura Y vem da altura do painel. */
+function drawTop(m){
+  const c=$('#top'),[ctx,W,H]=fit(c),Hm=H-18,X=V.X;
+  if(W<40||Hm<40)return 0;
+  const Y=Ymap=X*Hm/(2*W),gw=240,gh=Math.max(20,Math.round(gw*Hm/W));
+  rx=Math.min(rx,X);ry=Math.max(-Y,Math.min(Y,ry));
+  ctx.fillStyle=col('--sec');ctx.fillRect(0,0,W,Hm);
+  const f=new Float32Array(gw*gh);let cm=0;
+  for(let j=0;j<gh;j++){const y=Y-(j+.5)/gh*2*Y;for(let i=0;i<gw;i++){const v=conc(m,(i+.5)/gw*X,y,0);f[j*gw+i]=v;if(v>cm)cm=v}}
+  const n=paint(ctx,f,gw,gh,W,Hm,cm);
+  ctx.fillStyle=col('--tx');ctx.beginPath();ctx.arc(5,Hm/2,4,0,7);ctx.fill();            /* chaminé */
+  const px=rx/X*W,py=Hm/2-ry/Y*(Hm/2);                                                    /* receptor */
+  ctx.strokeStyle=col('--tx');ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.moveTo(px-10,py);ctx.lineTo(px+10,py);ctx.moveTo(px,py-10);ctx.lineTo(px,py+10);ctx.stroke();
+  xaxis(ctx,W,Hm+13,X);
+  return n*(X/gw)*(2*Y/gh);                                                               /* área acima do limite (m²) */
+}
+function drawSide(m,cref){
+  const c=$('#side'),[ctx,W,H]=fit(c),Hm=H-18,gw=240,gh=70,X=V.X,Z=Math.min(2000,Math.max(150,3*m.H));
+  if(W<40||Hm<40)return;
+  ctx.fillStyle=col('--sec');ctx.fillRect(0,0,W,Hm);
+  const f=new Float32Array(gw*gh);let cm=0;
+  for(let j=0;j<gh;j++){const z=Z-(j+.5)/gh*Z;for(let i=0;i<gw;i++){const v=conc(m,(i+.5)/gw*X,0,z);f[j*gw+i]=v;if(v>cm)cm=v}}
+  paint(ctx,f,gw,gh,W,Hm,cref);   /* mesma escala do mapa: máximo no solo (a concentração junto à chaminé, em altura, seria muito maior e apagaria o resto) */
+  const yz=z=>Hm-z/Z*Hm;
+  ctx.strokeStyle=col('--tx');ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(3,Hm);ctx.lineTo(3,yz(V.hs));ctx.stroke();
+  ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(0,yz(m.H));ctx.lineTo(W,yz(m.H));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col('--mut');ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('H = '+Math.round(m.H)+' m',10,Math.max(11,yz(m.H)-4));
+  xaxis(ctx,W,Hm+13,X);
+}
+function drawChart(m){
+  const c=$('#chart'),[ctx,W,H]=fit(c),L=48,B=22,T=20,Rr=8,pw=W-L-Rr,ph=H-T-B,X=V.X,N=300,ys=[];let ym=0,im=0;
+  if(pw<40||ph<40)return;
+  for(let i=0;i<N;i++){const y=conc(m,(i+1)/N*X,0,0);ys.push(y);if(y>ym){ym=y;im=i}}
+  const top=ym*1.15||1,bd=col('--bd'),mut=col('--mut');
+  ctx.font='11px system-ui,sans-serif';ctx.lineWidth=1;
+  for(let g=0;g<=4;g++){const gy=T+ph*(1-g/4);ctx.strokeStyle=bd;ctx.beginPath();ctx.moveTo(L,gy);ctx.lineTo(L+pw,gy);ctx.stroke();ctx.fillStyle=mut;ctx.textAlign='right';ctx.fillText(fmt(top*g/4),L-5,gy+4)}
+  for(let i=0;i<=4;i++){ctx.fillStyle=mut;ctx.textAlign=i===0?'left':i===4?'right':'center';ctx.fillText(dist(i/4*X),L+i/4*pw,H-6)}
+  ctx.strokeStyle=col('--ac');ctx.lineWidth=2;ctx.beginPath();
+  ys.forEach((y,i)=>{const px=L+(i+1)/N*pw,py=T+ph*(1-y/top);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();
+  if(V.lim<top){const ly=T+ph*(1-V.lim/top);ctx.strokeStyle=col('--bad');ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(L,ly);ctx.lineTo(L+pw,ly);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col('--bad');ctx.textAlign='right';ctx.fillText('limite',L+pw-4,ly-4)}
+  ctx.fillStyle=col('--ac');ctx.beginPath();ctx.arc(L+(im+1)/N*pw,T+ph*(1-ym/top),4,0,7);ctx.fill();
+  ctx.fillStyle=mut;ctx.textAlign='left';ctx.fillText('µg/m³',4,11);
+}
+const kpi=(t,v,s,cl)=>`<div class="m ${cl||''}"><span>${t}</span><b>${v}</b><span class="s">${s||''}</span></div>`;
+function draw(){
+  const m=model();let cm=0,xm=0;
+  for(let i=0;i<1200;i++){const x=20*Math.pow(2500,i/1199),c=conc(m,x,0,0);if(c>cm){cm=c;xm=x}}   /* varredura log 20 m a 50 km */
+  const area=drawTop(m);drawSide(m,cm);drawChart(m);
+  const rc=conc(m,rx,ry,0),pct=rc/V.lim*100;
+  $('#mets').innerHTML=
+    kpi('Altura efetiva da pluma',fmt(m.H)+' m','chaminé '+V.hs+' m + elevação '+fmt(m.dh)+' m')+
+    kpi('Vento na chaminé',fmt(m.us)+' m/s','corrigido do vento a 10 m')+
+    kpi('Máximo no solo',fmt(cm)+' µg/m³','a '+dist(xm)+' da chaminé'+(xm>V.X?' (fora do mapa)':''))+
+    kpi('No receptor',fmt(rc)+' µg/m³',fmt(pct)+'% do limite · x = '+dist(rx),pct>=100?'bad':'ok')+
+    kpi('Área acima do limite',area>=1e6?fmt(area/1e6)+' km²':fmt(area/1e4)+' ha','dentro do mapa');
+}
+
+/* ---------- interface ---------- */
+let pend=0;const render=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;draw()})}};
+const ctl=$('#ctl');
+ctl.innerHTML=
+ `<div><label for="cls">Estabilidade (Pasquill)</label><select id="cls"><option value="A">A · muito instável</option><option value="B">B · instável</option><option value="C">C · pouco instável</option><option value="D" selected>D · neutra</option><option value="E">E · pouco estável</option><option value="F">F · estável</option></select></div>`+
+ `<div><label for="ter">Terreno</label><select id="ter"><option value="rural">Rural</option><option value="urban">Urbano</option></select></div>`+
+ P.map(([k,n,u,mn,mx,st],i)=>`<div${i===P.length-1?' class="wide"':''}><label for="${k}">${n} <b id="v-${k}"></b></label><input type="range" id="${k}" min="${mn}" max="${mx}" step="${st}" value="${V[k]}"></div>`).join('');
+function show(k){const u=P.find(p=>p[0]===k)[2];$('#v-'+k).textContent=k==='X'?dist(V[k]):fmt(V[k])+' '+u}
+P.forEach(([k])=>{show(k);$('#'+k).addEventListener('input',e=>{V[k]=+e.target.value;show(k);if(k==='X')rx=Math.min(rx,V.X);render()})});
+['cls','ter'].forEach(k=>$('#'+k).addEventListener('change',e=>{V[k]=e.target.value;render()}));
+
+/* receptor: arrastar no mapa de cima */
+const tc=$('#top');let drag=false;
+function setR(e){const r=tc.getBoundingClientRect(),Hm=r.height-18;
+  rx=Math.min(V.X,Math.max(0,(e.clientX-r.left)/r.width*V.X));
+  ry=Math.min(Ymap,Math.max(-Ymap,(Hm/2-(e.clientY-r.top))/(Hm/2)*Ymap));render()}
+tc.addEventListener('pointerdown',e=>{drag=true;tc.setPointerCapture(e.pointerId);setR(e)});
+tc.addEventListener('pointermove',e=>drag&&setR(e));
+['pointerup','pointercancel'].forEach(ev=>tc.addEventListener(ev,()=>drag=false));
+
+/* redesenha quando a janela ou os painéis mudam de tamanho (o nav.js também dispara "resize" ao trocar o tema) */
+addEventListener('resize',render);
+if(window.ResizeObserver){const ro=new ResizeObserver(render);document.querySelectorAll('.cv').forEach(e=>ro.observe(e))}
+render();
+</script>
+</body></html>
