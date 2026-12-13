@@ -132,8 +132,8 @@ function draw(){
 let pend=0;const render=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;draw()})}};
 const ctl=$('#ctl');
 ctl.innerHTML=
- `<div><label for="cls">Estabilidade (Pasquill)</label><select id="cls"><option value="A">A · muito instável</option><option value="B">B · instável</option><option value="C">C · pouco instável</option><option value="D" selected>D · neutra</option><option value="E">E · pouco estável</option><option value="F">F · estável</option></select></div>`+
- `<div><label for="ter">Terreno</label><select id="ter"><option value="rural">Rural</option><option value="urban">Urbano</option></select></div>`+
+ `<div class="sels"><div><label for="cls">Estabilidade (Pasquill)</label><select id="cls"><option value="A">A · muito instável</option><option value="B">B · instável</option><option value="C">C · pouco instável</option><option value="D" selected>D · neutra</option><option value="E">E · pouco estável</option><option value="F">F · estável</option></select></div>`+
+ `<div><label for="ter">Terreno</label><select id="ter"><option value="rural">Rural</option><option value="urban">Urbano</option></select></div></div>`+
  P.map(([k,n,u,mn,mx,st],i)=>`<div${i===P.length-1?' class="wide"':''}><label for="${k}">${n} <b id="v-${k}"></b></label><input type="range" id="${k}" min="${mn}" max="${mx}" step="${st}" value="${V[k]}"></div>`).join('');
 function show(k){const u=P.find(p=>p[0]===k)[2];$('#v-'+k).textContent=k==='X'?dist(V[k]):fmt(V[k])+' '+u}
 P.forEach(([k])=>{show(k);$('#'+k).addEventListener('input',e=>{V[k]=+e.target.value;show(k);if(k==='X')rx=Math.min(rx,V.X);render()})});

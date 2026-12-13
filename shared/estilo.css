@@ -174,11 +174,18 @@ button.p{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-wei
 }
 
 
-/* Simulador de poluentes: controles em duas colunas, para a tela inteira caber sem rolagem */
-html[data-sim="poluentes"] .ctl{grid-template-columns:1fr 1fr;gap:8px 14px}
-html[data-sim="poluentes"] .ctl label{font-size:12px;white-space:nowrap}
-html[data-sim="poluentes"] .ctl .wide{grid-column:1/-1}
+/* Simulador de poluentes: os controles formam uma coluna vertical que preenche toda a lateral */
+html[data-sim="poluentes"] .side>.card:first-child{flex:1;display:flex;flex-direction:column;min-height:0}
+html[data-sim="poluentes"] .side>.note{flex:none}
+html[data-sim="poluentes"] .ctl{flex:1;grid-template-columns:1fr;gap:6px;align-content:space-between}
+html[data-sim="poluentes"] .ctl .sels{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+html[data-sim="poluentes"] .ctl label{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;white-space:nowrap}
 html[data-sim="poluentes"] .ctl select{padding:5px 6px;font-size:13px}
+/* telas baixas: volta para duas colunas, para continuar sem rolagem */
+@media (min-width:901px) and (max-height:760px){
+  html[data-sim="poluentes"] .ctl{grid-template-columns:1fr 1fr;gap:8px 14px;align-content:start}
+  html[data-sim="poluentes"] .ctl .sels,html[data-sim="poluentes"] .ctl .wide{grid-column:1/-1}
+}
 html[data-sim="poluentes"] .m span{display:block}
 html[data-sim="poluentes"] .m b{color:var(--ac);font-size:18px;white-space:nowrap}
 html[data-sim="poluentes"] .m.ok b{color:var(--ok)}
