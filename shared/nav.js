@@ -23,7 +23,7 @@
     { nome: "Eólico", href: "eolico/" },
     { nome: "Hidrelétrico", href: "hidreletrico/" },
     { nome: "Caldeira", href: "caldeira/" },
-    { nome: "Nuclear", href: "nuclear/" },
+    { nome: "Nuclear 🚧", href: "nuclear/" },
     { nome: "Poluentes", href: "poluentes/" }
   ];
   /* Links externos (ícones à direita da barra). Para trocar o endereço, edite aqui. */
@@ -46,9 +46,9 @@
      A da UNIFEI tem a versão colorida (unifei.png) e a branca para o tema escuro (unifei-branco.png);
      o CSS mostra a certa. O tamanho vem do CSS. */
   const logo = nome => nome === "pet"
-    ? `<img class="logo" src="${base}shared/img/pet.png?v=9" alt="${ALT[nome]}">`
-    : `<img class="logo logo-claro" src="${base}shared/img/${nome}.png?v=9" alt="${ALT[nome]}">` +
-      `<img class="logo logo-escuro" src="${base}shared/img/${nome}-branco.png?v=9" alt="${ALT[nome]}">`;
+    ? `<img class="logo" src="${base}shared/img/pet.png?v=10" alt="${ALT[nome]}">`
+    : `<img class="logo logo-claro" src="${base}shared/img/${nome}.png?v=10" alt="${ALT[nome]}">` +
+      `<img class="logo logo-escuro" src="${base}shared/img/${nome}-branco.png?v=10" alt="${ALT[nome]}">`;
 
   const icone = document.createElement("link");
   icone.rel = "icon"; icone.href = base + "shared/img/pet.png";

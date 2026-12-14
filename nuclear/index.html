@@ -2,9 +2,9 @@
 <html lang="pt-BR" data-sim="nuclear"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulador de usina nuclear (PWR)</title>
-<link rel="stylesheet" href="../shared/estilo.css?v=9"></head><body>
-<script src="../shared/nav.js?v=9" data-base="../"></script><main>
-<h1>☢️ Simulador de usina nuclear (PWR)</h1>
+<link rel="stylesheet" href="../shared/estilo.css?v=10"></head><body>
+<script src="../shared/nav.js?v=10" data-base="../"></script><main>
+<h1>☢️ Simulador de usina nuclear (PWR) <span class="wip">🚧 Em desenvolvimento</span></h1>
 <div class="left">
 <div class="card pane sky"><span class="ct">Três circuitos: primário (fechado) → secundário (fechado) → água do mar (aberto) · a cor das tubulações indica a temperatura</span>
 <div class="cv"><canvas id="dg"></canvas></div></div>
@@ -14,7 +14,7 @@
 <div class="card pane"><span class="ct">Para onde vai a energia do reator (altura proporcional à potência nominal)</span><div class="cv"><canvas id="fl"></canvas></div></div>
 </div></div>
 <div class="side"><div class="card"><div class="ctl" id="ctl"></div></div>
-<div class="card note"><small><b>Modelo:</b> PWR em regime permanente. O primário cede calor ao gerador de vapor (efetividade-NTU, vapor saturado na pressão do secundário). O rendimento do secundário é o de Carnot entre o vapor e o condensador vezes um fator de qualidade (0,77, calibrado para ≈34% na condição nominal). O condensador é resfriado por água do mar (efetividade-NTU). Os valores de referência de Angra 1 (≈1 876 MWt) e Angra 2 (≈3 764 MWt) devem ser conferidos com a Eletronuclear. Sem cinética do reator, calor residual ou transientes; uso didático.</small></div></div>
+<div class="card note"><small><b>Modelo:</b> PWR em regime permanente. O primário cede calor ao gerador de vapor (efetividade-NTU, vapor saturado na pressão do secundário). O rendimento do secundário é o de Carnot entre o vapor e o condensador vezes um fator de qualidade (0,77, calibrado para ≈34% na condição nominal). O condensador é resfriado por água do mar (efetividade-NTU). Os valores de referência de Angra 1 (≈1 876 MWt) e Angra 2 (≈3 764 MWt) devem ser conferidos com a Eletronuclear. Sem cinética do reator, calor residual ou transientes; uso didático. <b>Em desenvolvimento:</b> a interface e os valores ainda serão revisados.</small></div></div>
 </main>
 <script>
 const $=s=>document.querySelector(s);

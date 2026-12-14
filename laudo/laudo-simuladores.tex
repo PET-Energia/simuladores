@@ -15,7 +15,7 @@
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
 
-\title{\textbf{LAUDO T\'ECNICO}\\[4pt]\large Metodologia e c\'alculos dos simuladores de gera\c{c}\~ao de energia:\\ solar fotovoltaico, e\'olico, hidrel\'etrico e de caldeira (ciclo Rankine)}
+\title{\textbf{LAUDO T\'ECNICO}\\[4pt]\large Metodologia e c\'alculos dos simuladores:\\ solar fotovoltaico, e\'olico, hidrel\'etrico, de caldeira (ciclo Rankine) e de dispers\~ao de poluentes}
 \author{PET-Energia}
 \date{Dezembro de 2026}
 
@@ -28,13 +28,13 @@
 
 %=====================================================================
 \section{Introdu\c{c}\~ao e escopo}
-Este laudo documenta as metodologias, as hip\'oteses e as equa\c{c}\~oes implementadas em quatro simuladores interativos de gera\c{c}\~ao de energia, desenvolvidos como ferramentas did\'aticas e executados no navegador, em arquivos HTML independentes: o simulador de painel solar fotovoltaico, o de turbina e\'olica, o de usina hidrel\'etrica e o de caldeira com ciclo Rankine.
+Este laudo documenta as metodologias, as hip\'oteses e as equa\c{c}\~oes implementadas em cinco simuladores interativos, desenvolvidos como ferramentas did\'aticas e executados no navegador, em arquivos HTML independentes: o simulador de painel solar fotovoltaico, o de turbina e\'olica, o de usina hidrel\'etrica, o de caldeira com ciclo Rankine e o de dispers\~ao atmosf\'erica de poluentes.
 
-Os quatro seguem a mesma l\'ogica: a partir de par\^ametros de entrada ajust\'aveis, calcula-se a pot\^encia instant\^anea e, por integra\c{c}\~ao num\'erica, a energia gerada em um per\'iodo (um dia, no solar, ou um ano, no e\'olico e no hidrel\'etrico). O simulador de caldeira converte o poder calor\'ifico de um combust\'ivel em eletricidade por meio de um ciclo a vapor, e informa a efici\^encia, a energia anual e as emiss\~oes de CO$_2$. Todos os c\'alculos usam o Sistema Internacional de Unidades, salvo onde indicado.
+Os quatro simuladores de gera\c{c}\~ao seguem a mesma l\'ogica: a partir de par\^ametros de entrada ajust\'aveis, calcula-se a pot\^encia instant\^anea e, por integra\c{c}\~ao num\'erica, a energia gerada em um per\'iodo (um dia, no solar, ou um ano, no e\'olico e no hidrel\'etrico). O simulador de caldeira converte o poder calor\'ifico de um combust\'ivel em eletricidade por meio de um ciclo a vapor, e informa a efici\^encia, a energia anual e as emiss\~oes de CO$_2$. O simulador de dispers\~ao de poluentes calcula, por sua vez, a concentra\c{c}\~ao de um poluente no ar, ao n\'ivel do solo e em um ponto receptor, a partir das emiss\~oes de uma chamin\'e e das condi\c{c}\~oes atmosf\'ericas. Todos os c\'alculos usam o Sistema Internacional de Unidades, salvo onde indicado.
 
-\textbf{Natureza dos modelos.} Os modelos s\~ao simplificados e adequados a estudo, ensino e apresenta\c{c}\~ao. Eles reproduzem corretamente a ordem de grandeza e as tend\^encias dos fen\^omenos, mas n\~ao substituem ferramentas de projeto, dados de fabricantes, s\'eries medidas de irradia\c{c}\~ao, vento e vaz\~ao, nem estudos de viabilidade. As limita\c{c}\~oes de cada modelo est\~ao listadas ao final de sua se\c{c}\~ao.
+\textbf{Natureza dos modelos.} Os modelos s\~ao simplificados e adequados a estudo, ensino e apresenta\c{c}\~ao. Eles reproduzem corretamente a ordem de grandeza e as tend\^encias dos fen\^omenos, mas n\~ao substituem ferramentas de projeto, dados de fabricantes, s\'eries medidas de irradia\c{c}\~ao, vento e vaz\~ao, modelos regulat\'orios de qualidade do ar, nem estudos de viabilidade. As limita\c{c}\~oes de cada modelo est\~ao listadas ao final de sua se\c{c}\~ao.
 
-\textbf{Verifica\c{c}\~ao interna.} Os exemplos num\'ericos das se\c{c}\~oes 3.8, 4.8, 5.7 e 6.7 foram calculados a m\~ao a partir das equa\c{c}\~oes do texto e conferidos com um script independente que replica o mesmo modelo. Os resultados coincidem com os exibidos pelos simuladores nas condi\c{c}\~oes padr\~ao. Isso confirma a consist\^encia da implementa\c{c}\~ao, mas n\~ao constitui valida\c{c}\~ao contra dados medidos.
+\textbf{Verifica\c{c}\~ao interna.} Os exemplos num\'ericos das se\c{c}\~oes 3.8, 4.8, 5.7, 6.7 e 7.7 foram calculados a m\~ao a partir das equa\c{c}\~oes do texto e conferidos com um script independente que replica o mesmo modelo. Os resultados coincidem com os exibidos pelos simuladores nas condi\c{c}\~oes padr\~ao. Isso confirma a consist\^encia da implementa\c{c}\~ao, mas n\~ao constitui valida\c{c}\~ao contra dados medidos.
 
 %=====================================================================
 \section{Conven\c{c}\~oes gerais}
@@ -777,8 +777,182 @@ O simulador exibe $P_{el}=28{,}97\un{MW}$, valor $0{,}07\,\%$ acima do calculado
 \end{itemize}
 
 %=====================================================================
+\section{Simulador de dispers\~ao de poluentes}
+O simulador estima a concentra\c{c}\~ao, no ar e ao n\'\i{}vel do solo, de um poluente emitido continuamente por uma chamin\'e, em regime permanente, com o modelo gaussiano de pluma \cite{turner,arya}. Diferentemente dos simuladores de gera\c{c}\~ao, ele n\~ao calcula pot\^encia nem energia: o resultado \'e um campo de concentra\c{c}\~oes (em $\mu$g/m$^3$), mostrado em vista de cima, em vista lateral e ao longo do eixo da pluma, al\'em de valores pontuais (m\'aximo no solo e concentra\c{c}\~ao em um receptor).
+
+\subsection{Par\^ametros de entrada}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llcc}
+\toprule
+Par\^ametro & S\'\i{}mbolo & Faixa & Padr\~ao\\
+\midrule
+Taxa de emiss\~ao & $Q$ & 1 a 500 g/s & 100\\
+Velocidade do vento a 10 m & $u$ & 1 a 15 m/s & 4\\
+Altura da chamin\'e & $h_s$ & 10 a 200 m & 60\\
+Di\^ametro interno da chamin\'e & $d$ & 0,5 a 6 m & 2\\
+Velocidade dos gases na sa\'\i{}da & $v_s$ & 3 a 30 m/s & 12\\
+Temperatura dos gases & $T_s$ & 30 a 400 $^\circ$C & 150\\
+Temperatura ambiente & $T_a$ & $-5$ a 40 $^\circ$C & 25\\
+Alcance do mapa & $X$ & 500 a 20\,000 m & 5000\\
+Limite de compara\c{c}\~ao & $C_{lim}$ & 1 a 1000 $\mu$g/m$^3$ & 100\\
+Classe de estabilidade & --- & A a F & D\\
+Terreno & --- & rural ou urbano & rural\\
+Posi\c{c}\~ao do receptor & $(x_r,\,y_r)$ & arrast\'avel no mapa & (1000 m; 0)\\
+\bottomrule
+\end{tabular}
+\caption{Entradas do simulador de dispers\~ao. A classe de estabilidade segue a classifica\c{c}\~ao de Pasquill \cite{pasquill}: A, muito inst\'avel; B, inst\'avel; C, pouco inst\'avel; D, neutra; E, pouco est\'avel; F, est\'avel. A chamin\'e est\'a na origem e o vento sopra no sentido $+x$.}
+\end{table}
+
+\subsection{Vento na altura da chamin\'e}
+O vento informado a 10 m \'e corrigido para a altura da chamin\'e por uma lei de pot\^encia, com expoente $p$ dependente da classe de estabilidade e do terreno \cite{irwin} (Tabela~\ref{tab:expoentes}), e limitado inferiormente a 1 m/s:
+\begin{equation}
+u_s=\max\!\left[\,1;\;u\left(\frac{h_s}{10}\right)^{p}\right]
+\end{equation}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+Terreno & A & B & C & D & E & F\\
+\midrule
+Rural & 0,07 & 0,07 & 0,10 & 0,15 & 0,35 & 0,55\\
+Urbano & 0,15 & 0,15 & 0,20 & 0,25 & 0,30 & 0,30\\
+\bottomrule
+\end{tabular}
+\caption{Expoente $p$ da lei de pot\^encia do vento.}
+\label{tab:expoentes}
+\end{table}
+
+\subsection{Eleva\c{c}\~ao da pluma}
+Os gases quentes sobem al\'em da chamin\'e por empuxo e por quantidade de movimento. O fluxo de empuxo, com as temperaturas em kelvin, \'e
+\begin{equation}
+F=g\,v_s\,\frac{d^2}{4}\,\frac{T_s-T_a}{T_s}\qquad(F=0\text{ se }T_s\le T_a)
+\end{equation}
+Nas classes A a D, a eleva\c{c}\~ao final segue as express\~oes de Briggs \cite{briggs75}:
+\begin{equation}
+\Delta h=\begin{cases}21{,}425\,F^{3/4}/u_s & F<55\\[2pt] 38{,}71\,F^{3/5}/u_s & F\ge 55\end{cases}
+\end{equation}
+Nas classes est\'aveis (E e F), a eleva\c{c}\~ao depende do par\^ametro de estabilidade $s$:
+\begin{equation}
+\Delta h=2{,}6\left(\frac{F}{u_s\,s}\right)^{1/3},\qquad s=\frac{g}{T_a}\,\frac{\partial\theta}{\partial z}
+\end{equation}
+com $\partial\theta/\partial z=0{,}02\un{K/m}$ (classe E) e $0{,}035\un{K/m}$ (classe F). A altura efetiva da pluma \'e $H=h_s+\Delta h$.
+
+\subsection{Coeficientes de dispers\~ao}
+Os desvios-padr\~ao da distribui\c{c}\~ao gaussiana, nas dire\c{c}\~oes transversal ($\sigma_y$) e vertical ($\sigma_z$), crescem com a dist\^ancia $x$ (em metros) sob o vento. Usam-se as express\~oes de Briggs \cite{briggs73}, que dependem da classe de estabilidade e do terreno:
+\begin{equation}
+\sigma_y=\frac{a_y\,x}{\sqrt{1+b_y\,x}},\qquad \sigma_z=a_z\,x\,(1+b_z\,x)^{e_z}
+\end{equation}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llccccc}
+\toprule
+Terreno & Classe & $a_y$ & $b_y$ & $a_z$ & $b_z$ & $e_z$\\
+\midrule
+Rural & A & 0,22 & $10^{-4}$ & 0,20 & 0 & ---\\
+ & B & 0,16 & $10^{-4}$ & 0,12 & 0 & ---\\
+ & C & 0,11 & $10^{-4}$ & 0,08 & $2\cdot10^{-4}$ & $-0{,}5$\\
+ & D & 0,08 & $10^{-4}$ & 0,06 & $1{,}5\cdot10^{-3}$ & $-0{,}5$\\
+ & E & 0,06 & $10^{-4}$ & 0,03 & $3\cdot10^{-4}$ & $-1$\\
+ & F & 0,04 & $10^{-4}$ & 0,016 & $3\cdot10^{-4}$ & $-1$\\
+\midrule
+Urbano & A e B & 0,32 & $4\cdot10^{-4}$ & 0,24 & $10^{-3}$ & 0,5\\
+ & C & 0,22 & $4\cdot10^{-4}$ & 0,20 & 0 & ---\\
+ & D & 0,16 & $4\cdot10^{-4}$ & 0,14 & $3\cdot10^{-4}$ & $-0{,}5$\\
+ & E e F & 0,11 & $4\cdot10^{-4}$ & 0,08 & $1{,}5\cdot10^{-3}$ & $-0{,}5$\\
+\bottomrule
+\end{tabular}
+\caption{Coeficientes das express\~oes de $\sigma_y$ e $\sigma_z$.}
+\label{tab:sigmas}
+\end{table}
+
+\subsection{Concentra\c{c}\~ao}
+Com emiss\~ao cont\'\i{}nua $Q$ (em g/s) e reflex\~ao total da pluma no solo, a concentra\c{c}\~ao em um ponto $(x,y,z)$ \'e
+\begin{equation}
+C(x,y,z)=\frac{Q}{2\pi\,u_s\,\sigma_y\,\sigma_z}\,\exp\!\left(-\frac{y^2}{2\sigma_y^2}\right)\left[\exp\!\left(-\frac{(z-H)^2}{2\sigma_z^2}\right)+\exp\!\left(-\frac{(z+H)^2}{2\sigma_z^2}\right)\right]
+\end{equation}
+em g/m$^3$, multiplicada por $10^6$ para obter $\mu$g/m$^3$. A segunda parcela entre colchetes representa a reflex\~ao no solo. Ao n\'\i{}vel do solo e sobre o eixo da pluma ($y=z=0$), a express\~ao se reduz a
+\begin{equation}
+C(x,0,0)=\frac{Q}{\pi\,u_s\,\sigma_y\,\sigma_z}\,\exp\!\left(-\frac{H^2}{2\sigma_z^2}\right)
+\end{equation}
+Adota-se $C=0$ para $x\le 1$ m. A concentra\c{c}\~ao \'e proporcional \`a emiss\~ao $Q$: dobrar $Q$ dobra $C$ em todos os pontos.
+
+\subsection{Resultados exibidos}
+\begin{itemize}
+\item \textbf{Altura efetiva} $H$ e \textbf{vento na chamin\'e} $u_s$.
+\item \textbf{M\'aximo no solo} e a dist\^ancia em que ocorre, obtidos por varredura de 1200 pontos, espa\c{c}ados logaritmicamente de 20 m a 50 km, sobre o eixo da pluma ($y=z=0$).
+\item \textbf{Concentra\c{c}\~ao no receptor} $C(x_r,y_r,0)$ e sua raz\~ao em rela\c{c}\~ao a $C_{lim}$, em porcentagem.
+\item \textbf{\'Area acima do limite}: n\'umero de c\'elulas do mapa com $C\ge C_{lim}$ multiplicado pela \'area de uma c\'elula. O mapa tem 240 colunas, com c\'elulas aproximadamente quadradas; a meia-largura exibida do mapa vem da propor\c{c}\~ao entre largura e altura do painel. A \'area, portanto, refere-se apenas ao trecho mostrado no mapa.
+\item \textbf{Vista de cima}: concentra\c{c}\~ao ao n\'\i{}vel do solo, com contorno em $C=C_{lim}$. \textbf{Vista lateral}: plano $y=0$, at\'e a altura $\min[2000;\,\max(150;\,3H)]$ m, com escala vertical ampliada. Nos dois casos, as cores seguem escala logar\'\i{}tmica de tr\^es d\'ecadas abaixo do m\'aximo no solo. \textbf{Gr\'afico}: concentra\c{c}\~ao no solo sobre o eixo, em 300 pontos entre $X/300$ e $X$.
+\end{itemize}
+
+\subsection{Exemplo de c\'alculo}
+Condi\c{c}\~oes padr\~ao: $Q=100\un{g/s}$, $u=4\un{m/s}$, $h_s=60\un{m}$, $d=2\un{m}$, $v_s=12\un{m/s}$, $T_s=150\,^\circ$C, $T_a=25\,^\circ$C, $C_{lim}=100\,\mu$g/m$^3$, classe D, terreno rural.
+
+\textbf{Vento na altura da chamin\'e} ($p=0{,}15$):
+\begin{align*}
+u_s &= u\left(\tfrac{h_s}{10}\right)^{p} = 4\left(\tfrac{60}{10}\right)^{0{,}15}\\
+u_s &= 5{,}23\un{m/s}
+\end{align*}
+
+\textbf{Fluxo de empuxo} ($T_s=423{,}15\un{K}$; $T_a=298{,}15\un{K}$):
+\begin{align*}
+F &= g\,v_s\,\tfrac{d^2}{4}\,\tfrac{T_s-T_a}{T_s} = 9{,}81\cdot 12\cdot\tfrac{2^2}{4}\cdot\tfrac{423{,}15-298{,}15}{423{,}15}\\
+F &= 34{,}77\un{m^4/s^3}
+\end{align*}
+
+\textbf{Eleva\c{c}\~ao e altura efetiva} (classe D e $F<55$):
+\begin{align*}
+\Delta h &= \tfrac{21{,}425\,F^{3/4}}{u_s} = \tfrac{21{,}425\cdot 34{,}77^{3/4}}{5{,}233}\\
+\Delta h &= 58{,}6\un{m}
+\end{align*}
+\begin{align*}
+H &= h_s+\Delta h = 60+58{,}6\\
+H &= 118{,}6\un{m}
+\end{align*}
+
+\textbf{Coeficientes de dispers\~ao} em $x=2900\un{m}$ (classe D, rural: $a_y=0{,}08$; $b_y=10^{-4}$; $a_z=0{,}06$; $b_z=1{,}5\cdot10^{-3}$; $e_z=-0{,}5$):
+\begin{align*}
+\sigma_y &= \tfrac{a_y\,x}{\sqrt{1+b_y\,x}} = \tfrac{0{,}08\cdot 2900}{\sqrt{1+10^{-4}\cdot 2900}}\\
+\sigma_y &= 204{,}3\un{m}
+\end{align*}
+\begin{align*}
+\sigma_z &= a_z\,x\,(1+b_z\,x)^{e_z} = 0{,}06\cdot 2900\cdot(1+1{,}5\cdot10^{-3}\cdot 2900)^{-0{,}5}\\
+\sigma_z &= 75{,}2\un{m}
+\end{align*}
+
+\textbf{Concentra\c{c}\~ao m\'axima no solo} (eixo da pluma):
+\begin{align*}
+C &= \tfrac{Q}{\pi\,u_s\,\sigma_y\,\sigma_z}\,e^{-H^2/(2\sigma_z^2)}\cdot 10^6 = \tfrac{100}{\pi\cdot 5{,}233\cdot 204{,}3\cdot 75{,}2}\,e^{-118{,}6^2/(2\cdot 75{,}2^2)}\cdot 10^6\\
+C &= 395{,}8\cdot 0{,}2884 = 114{,}2\,\mu\text{g/m}^3
+\end{align*}
+
+\textbf{Concentra\c{c}\~ao no receptor} ($x_r=1000\un{m}$; $y_r=0$; $\sigma_y=76{,}3\un{m}$; $\sigma_z=37{,}9\un{m}$, calculados como acima):
+\begin{align*}
+C &= \tfrac{Q}{\pi\,u_s\,\sigma_y\,\sigma_z}\,e^{-H^2/(2\sigma_z^2)}\cdot 10^6 = \tfrac{100}{\pi\cdot 5{,}233\cdot 76{,}3\cdot 37{,}9}\,e^{-118{,}6^2/(2\cdot 37{,}9^2)}\cdot 10^6\\
+C &= 2101\cdot 0{,}00755 = 15{,}9\,\mu\text{g/m}^3
+\end{align*}
+\begin{align*}
+\tfrac{C}{C_{lim}}\cdot 100 &= \tfrac{15{,}9}{100}\cdot 100\\
+\tfrac{C}{C_{lim}}\cdot 100 &= 15{,}9\,\%
+\end{align*}
+O simulador exibe $H=119\un{m}$, $u_s=5{,}23\un{m/s}$, m\'aximo de $114\,\mu$g/m$^3$ a 2,9 km da chamin\'e e $15{,}9\,\mu$g/m$^3$ no receptor ($15{,}9\,\%$ do limite), valores que coincidem com os calculados aqui. A varredura num\'erica do simulador localiza o m\'aximo em cerca de 2890 m, com $114{,}17\,\mu$g/m$^3$, diferen\c{c}a desprez\'\i{}vel em rela\c{c}\~ao ao valor em 2900 m. A \'area acima do limite depende do trecho exibido no mapa e n\~ao \'e reproduzida nesse c\'alculo manual.
+
+\subsection{Limita\c{c}\~oes}
+\begin{itemize}
+\item O modelo \'e de regime permanente, com vento, classe de estabilidade e emiss\~ao constantes. N\~ao h\'a varia\c{c}\~ao hor\'aria, calmarias (o vento na chamin\'e \'e limitado a 1 m/s), invers\~oes t\'ermicas nem camada de mistura limitando a dispers\~ao vertical.
+\item O poluente \'e tratado como inerte: n\~ao h\'a deposi\c{c}\~ao seca ou \'umida, decaimento nem rea\c{c}\~oes qu\'\i{}micas na atmosfera. A emiss\~ao \'e de uma \'unica fonte pontual.
+\item O terreno \'e plano e homog\^eneo. N\~ao h\'a efeito de edifica\c{c}\~oes (\emph{downwash} da chamin\'e), topografia, brisas nem fumiga\c{c}\~ao.
+\item As express\~oes de Briggs para $\sigma_y$ e $\sigma_z$ s\~ao ajustes emp\'\i{}ricos, em geral indicados para dist\^ancias entre cerca de 100 m e 10 km. O simulador as aplica tamb\'em fora dessa faixa (mapa de at\'e 20 km e varredura at\'e 50 km), onde os resultados s\~ao extrapola\c{c}\~oes.
+\item A eleva\c{c}\~ao da pluma usa as express\~oes de eleva\c{c}\~ao final de Briggs; n\~ao se simula a trajet\'oria da pluma durante a subida. A diferen\c{c}a entre as classes \'e apenas a f\'ormula e o par\^ametro $s$ citados acima.
+\item Modelos gaussianos simples costumam ter incerteza da ordem de um fator 2 mesmo em condi\c{c}\~oes favor\'aveis. Os resultados servem para entender tend\^encias e ordens de grandeza, n\~ao para licenciamento ambiental nem para avalia\c{c}\~ao de conformidade legal.
+\item As cores s\~ao relativas ao m\'aximo no solo (tr\^es d\'ecadas), de modo que mudam de significado absoluto a cada altera\c{c}\~ao de par\^ametro; o valor de refer\^encia \'e o do indicador ``M\'aximo no solo''.
+\item A concentra\c{c}\~ao no receptor considera somente a posi\c{c}\~ao $(x_r,y_r)$ ao n\'\i{}vel do solo; a \'area acima do limite considera s\'o o que est\'a dentro do mapa.
+\end{itemize}
+
+%=====================================================================
 \section{Considera\c{c}\~oes finais}
-Os quatro simuladores compartilham a mesma estrutura de entradas ajust\'aveis e modelo f\'isico de pot\^encia. O solar, o e\'olico e o hidrel\'etrico incorporam ainda o perfil temporal ou estat\'istico da fonte (hora do dia, vento e vaz\~ao) e a integra\c{c}\~ao num\'erica da energia; o de caldeira converte o poder calor\'ifico do combust\'ivel em eletricidade por meio de um ciclo a vapor. A Tabela~\ref{tab:resumo} resume as equa\c{c}\~oes centrais e os resultados nas condi\c{c}\~oes padr\~ao.
+Os quatro simuladores de gera\c{c}\~ao compartilham a mesma estrutura de entradas ajust\'aveis e modelo f\'isico de pot\^encia. O solar, o e\'olico e o hidrel\'etrico incorporam ainda o perfil temporal ou estat\'istico da fonte (hora do dia, vento e vaz\~ao) e a integra\c{c}\~ao num\'erica da energia; o de caldeira converte o poder calor\'ifico do combust\'ivel em eletricidade por meio de um ciclo a vapor. O simulador de dispers\~ao de poluentes tem outro objetivo: em vez de pot\^encia e energia, calcula concentra\c{c}\~oes no ar com um modelo gaussiano de pluma em regime permanente. A Tabela~\ref{tab:resumo} resume as equa\c{c}\~oes centrais e os resultados nas condi\c{c}\~oes padr\~ao.
 \begin{table}[h]
 \centering\small
 \begin{tabular}{llcc}
@@ -789,9 +963,10 @@ Solar & $P=P_{stc}\,\tfrac{G_{poa}}{1000}[1+\gamma_T(T_c-25)]\,\eta_{sis}$ & 297
 E\'olico & $P=\tfrac{1}{2}\rho A v^3 C_p\,\eta$ & 961 kW & 10\,450 MWh/ano\\
 Hidrel\'etrico & $P=\eta_t\eta_g\rho g Q_t H_l$ & 3,75 MW & 21\,730 MWh/ano\\
 Caldeira (Rankine) & $E=P_{el}\,h_{op}$ & 29,0 MW & 144\,750 MWh/ano\\
+Dispers\~ao de poluentes & $C=\tfrac{Q}{\pi u_s\sigma_y\sigma_z}e^{-H^2/2\sigma_z^2}$ & --- & 114 $\mu$g/m$^3$ (m\'ax. no solo)\\
 \bottomrule
 \end{tabular}
-\caption{S\'intese dos modelos e resultados nas condi\c{c}\~oes padr\~ao (que n\~ao descrevem uma instala\c{c}\~ao real). Para a caldeira, considerou-se baga\c{c}o de cana, 5000 h de opera\c{c}\~ao por ano e efici\^encia global de 25,6\,\%.}
+\caption{S\'intese dos modelos e resultados nas condi\c{c}\~oes padr\~ao (que n\~ao descrevem uma instala\c{c}\~ao real). Para a caldeira, considerou-se baga\c{c}o de cana, 5000 h de opera\c{c}\~ao por ano e efici\^encia global de 25,6\,\%. Para a dispers\~ao de poluentes, o resultado \'e a concentra\c{c}\~ao m\'axima ao n\'ivel do solo (a 2,9 km da chamin\'e), com $Q=100\un{g/s}$, classe D e terreno rural.}
 \label{tab:resumo}
 \end{table}
 
@@ -800,6 +975,7 @@ Caldeira (Rankine) & $E=P_{el}\,h_{op}$ & 29,0 MW & 144\,750 MWh/ano\\
 \item Para o solar, comparar a curva e a energia di\'aria com o PVGIS (Comiss\~ao Europeia) para o mesmo local, inclina\c{c}\~ao e orienta\c{c}\~ao. Espera-se concord\^ancia no formato e na ordem de grandeza, n\~ao nos valores exatos.
 \item Para o e\'olico e o hidrel\'etrico, substituir as curvas param\'etricas por dados de fabricantes e por s\'eries medidas de vento e de vaz\~ao quando o objetivo for estimar uma instala\c{c}\~ao espec\'ifica.
 \item Para a caldeira, comparar os estados do ciclo com tabelas de vapor ou com uma biblioteca como o CoolProp e substituir os valores t\'ipicos de PCS e de composi\c{c}\~ao por uma an\'alise do combust\'ivel utilizado.
+\item Para a dispers\~ao de poluentes, comparar o cen\'ario com um modelo regulat\'orio, como o AERMOD (US EPA), usando dados meteorol\'ogicos hor\'arios do local, e n\~ao usar o simulador para licenciamento ambiental.
 \item Citar sempre as limita\c{c}\~oes deste laudo ao apresentar resultados dos simuladores.
 \end{itemize}
 
@@ -817,6 +993,12 @@ Caldeira (Rankine) & $E=P_{el}\,h_{op}$ & 29,0 MW & 144\,750 MWh/ano\\
 \bibitem{moran} MORAN, M. J.; SHAPIRO, H. N. \textbf{Fundamentals of Engineering Thermodynamics}. 8. ed. Hoboken: Wiley, 2014.
 \bibitem{bazzo} BAZZO, E. \textbf{Gera\c{c}\~ao de Vapor}. 2. ed. Florian\'opolis: Editora da UFSC, 1995.
 \bibitem{pvgis} COMISS\~AO EUROPEIA. \textbf{PVGIS: Photovoltaic Geographical Information System}. Dispon\'ivel em: \url{https://re.jrc.ec.europa.eu/pvg_tools/}. Acesso em: dez. 2026.
+\bibitem{turner} TURNER, D. B. \textbf{Workbook of Atmospheric Dispersion Estimates}. 2. ed. Boca Raton: Lewis Publishers, 1994.
+\bibitem{arya} ARYA, S. P. \textbf{Air Pollution Meteorology and Dispersion}. New York: Oxford University Press, 1999.
+\bibitem{briggs73} BRIGGS, G. A. \textbf{Diffusion Estimation for Small Emissions}. Oak Ridge: NOAA/ATDL, 1973. (ATDL Contribution File n. 79).
+\bibitem{briggs75} BRIGGS, G. A. Plume rise predictions. In: \textbf{Lectures on Air Pollution and Environmental Impact Analyses}. Boston: American Meteorological Society, 1975. p. 59--111.
+\bibitem{pasquill} PASQUILL, F. The estimation of the dispersion of windborne material. \textbf{The Meteorological Magazine}, v. 90, p. 33--49, 1961.
+\bibitem{irwin} IRWIN, J. S. A theoretical variation of the wind profile power-law exponent as a function of surface roughness and stability. \textbf{Atmospheric Environment}, v. 13, n. 1, p. 191--194, 1979.
 \end{thebibliography}
 
 \end{document}

@@ -1,6 +1,6 @@
 # Simuladores de energia
 
-Site estático com simuladores interativos (solar, eólico, hidrelétrico, caldeira com ciclo Rankine, usina nuclear PWR e dispersão de poluentes) e o laudo técnico com as equações.
+Site estático com simuladores interativos (solar, eólico, hidrelétrico, caldeira com ciclo Rankine, usina nuclear PWR (em desenvolvimento) e dispersão de poluentes) e o laudo técnico com as equações.
 
 ## Estrutura
 ```
