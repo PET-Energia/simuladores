@@ -1,11 +1,11 @@
 # Simuladores de energia
 
-Site estático com simuladores interativos (solar, eólico, hidrelétrico, caldeira com ciclo Rankine e dispersão de poluentes) e o laudo técnico com as equações.
+Site estático com simuladores interativos (solar, eólico, hidrelétrico, caldeira com ciclo Rankine, usina nuclear PWR e dispersão de poluentes) e o laudo técnico com as equações.
 
 ## Estrutura
 ```
 index.html                              página inicial
-solar/ eolico/ hidreletrico/ caldeira/ poluentes/  um simulador por pasta (index.html)
+solar/ eolico/ hidreletrico/ caldeira/ nuclear/ poluentes/  um simulador por pasta (index.html)
 laudo/                                  laudo em PDF e código-fonte LaTeX (linkado só no rodapé da página inicial)
 shared/estilo.css                       estilo comum a todas as páginas (cores na Seção 1)
 shared/nav.js                           barra de navegação, rodapé e logos

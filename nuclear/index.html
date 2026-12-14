@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-sim="nuclear"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de usina nuclear (PWR)</title>
+<link rel="stylesheet" href="../shared/estilo.css?v=9"></head><body>
+<script src="../shared/nav.js?v=9" data-base="../"></script><main>
+<h1>☢️ Simulador de usina nuclear (PWR)</h1>
+<div class="left">
+<div class="card pane sky"><span class="ct">Três circuitos: primário (fechado) → secundário (fechado) → água do mar (aberto) · a cor das tubulações indica a temperatura</span>
+<div class="cv"><canvas id="dg"></canvas></div></div>
+<div class="grid" id="mets"></div>
+<div class="row2">
+<div class="card pane"><span class="ct">Rendimento × temperatura da água do mar (demais parâmetros fixos)</span><div class="cv"><canvas id="et"></canvas></div></div>
+<div class="card pane"><span class="ct">Para onde vai a energia do reator (altura proporcional à potência nominal)</span><div class="cv"><canvas id="fl"></canvas></div></div>
+</div></div>
+<div class="side"><div class="card"><div class="ctl" id="ctl"></div></div>
+<div class="card note"><small><b>Modelo:</b> PWR em regime permanente. O primário cede calor ao gerador de vapor (efetividade-NTU, vapor saturado na pressão do secundário). O rendimento do secundário é o de Carnot entre o vapor e o condensador vezes um fator de qualidade (0,77, calibrado para ≈34% na condição nominal). O condensador é resfriado por água do mar (efetividade-NTU). Os valores de referência de Angra 1 (≈1 876 MWt) e Angra 2 (≈3 764 MWt) devem ser conferidos com a Eletronuclear. Sem cinética do reator, calor residual ou transientes; uso didático.</small></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=v=>!isFinite(v)?'—':(Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2)).replace('.',',');
+const tcol=T=>`hsl(${Math.round(215-215*Math.min(1,Math.max(0,(T-15)/315)))},78%,52%)`;
+
+/* ---------- parâmetros ---------- */
+const U={a1:{P:1876},a2:{P:3764}};                       /* potência térmica nominal (MWt) */
+const V={un:'a1',pt:100,fp:100,pp:155,ps:65,ts:24,fs:100};
+const P=[['pt','Potência do reator','%',20,105,1],['fp','Vazão do primário','%',70,110,1],['pp','Pressão do primário','bar',140,165,1],
+ ['ps','Pressão do vapor','bar',40,80,1],['ts','Temp. da água do mar','°C',15,35,.5],['fs','Vazão da água do mar','%',40,120,1]];
+const CP=5.7, CPM=3.99, DTP0=33, ETA2=.774, NTU_GV=1.37, NTU_C=1.217, DTS0=9.5;   /* calibrados no ponto nominal */
+
+/* temperatura de saturação (°C) a partir da pressão (bar) — IAPWS-IF97, região 4 */
+function tsat(pbar){const p=pbar/10,b=Math.pow(p,.25),
+  E=b*b-17.073846940092*b+14.91510861353,F=1167.0521452767*b*b+12020.82470247*b-4823.2657361591,
+  G=-724213.16703206*b*b-3232555.0322333*b+405113.40542057,D=2*G/(-F-Math.sqrt(F*F-4*E*G)),n9=-.23855557567849,n10=650.17534844798;
+  return (n10+D-Math.sqrt((n10+D)*(n10+D)-4*(n9+n10*D)))/2-273.15}
+
+function solve(v){
+  const Pn=U[v.un].P,Pth=Pn*v.pt/100;
+  /* primário + gerador de vapor */
+  const Cp=Pn/DTP0*v.fp/100,dTp=Pth/Cp,Ts=tsat(v.ps),eps=1-Math.exp(-NTU_GV*(Pn/DTP0)/Cp);
+  const Th=Ts+dTp/eps,Tc=Th-dTp,Tsp=tsat(v.pp);
+  /* secundário + condensador (iteração: rendimento depende da T do condensador) */
+  const Csn=Pn*.66/DTS0,Cs=Csn*v.fs/100,epc=1-Math.exp(-NTU_C*Csn/Cs);
+  let Q=Pth*.66,dTs=0,Tcd=0,eta=0;
+  for(let i=0;i<25;i++){dTs=Q/Cs;Tcd=v.ts+dTs/epc;eta=ETA2*(1-(Tcd+273.15)/(Ts+273.15));Q=Pth*(1-eta)}
+  return {Pth,Pel:Pth-Q,eta,Q,Th,Tc,Ts,Tsp,Tcd,dTs,Tout:v.ts+dTs,margin:Tsp-Th,ms:Cs/CPM*1000/1025};
+}
+
+/* ---------- desenho ---------- */
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+
+function drawDiagram(r){
+  const [x,W,H]=fit($('#dg'));if(W<120||H<120)return;
+  const X=a=>a*W,Y=a=>a*H,tx=col('--tx'),mut=col('--mut'),bd=col('--bd'),ac=col('--ac'),fs=W<640?10:12;
+  x.font=fs+'px system-ui,sans-serif';
+  x.strokeStyle=bd;x.lineWidth=1;x.setLineDash([4,4]);[.27,.73].forEach(a=>{x.beginPath();x.moveTo(X(a),Y(.02));x.lineTo(X(a),Y(.98));x.stroke()});x.setLineDash([]);
+  x.fillStyle=mut;x.textAlign='center';[['Circuito primário (fechado)',.135],['Circuito secundário (fechado)',.5],['Água do mar (aberto)',.865]].forEach(([t,a])=>x.fillText(t,X(a),Y(.06)));
+  const box=(a,b,w,h,t,f)=>{x.fillStyle=f||col('--card');x.strokeStyle=tx;x.lineWidth=1.5;x.beginPath();x.rect(X(a),Y(b),X(w),Y(h));x.fill();x.stroke();
+    x.fillStyle=tx;x.textAlign='center';const L=t.split('\n');L.forEach((s,i)=>x.fillText(s,X(a+w/2),Y(b+h/2)+(i-(L.length-1)/2)*(fs+3)+4))};
+  const pipe=(pts,T)=>{x.strokeStyle=tcol(T);x.lineWidth=4;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.stroke();
+    const [p,q]=pts.slice(-2).map(([a,b])=>[X(a),Y(b)]);x.save();x.translate((p[0]+q[0])/2,(p[1]+q[1])/2);x.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));
+    x.fillStyle=tx;x.beginPath();x.moveTo(7,0);x.lineTo(-5,-5);x.lineTo(-5,5);x.fill();x.restore()};
+  const pump=(a,b)=>{x.fillStyle=col('--card');x.strokeStyle=tx;x.lineWidth=1.5;x.beginPath();x.arc(X(a),Y(b),9,0,7);x.fill();x.stroke()};
+  const txt=(t,a,b,al)=>{x.fillStyle=tx;x.textAlign=al||'center';x.fillText(t,X(a),Y(b))};
+  /* primário */
+  box(.03,.30,.09,.46,'Reator\n'+fmt(r.Pth)+' MWt',ac+'33');
+  box(.145,.12,.06,.13,'Pres.');
+  pipe([[.175,.25],[.175,.40]],r.Th);pipe([[.12,.40],[.21,.40]],r.Th);pipe([[.21,.68],[.12,.68]],r.Tc);pump(.165,.68);
+  box(.21,.22,.12,.58,'Gerador\nde vapor');
+  txt('quente '+fmt(r.Th)+' °C',.165,.47);txt(V.pp+' bar',.165,.56);txt('fria '+fmt(r.Tc)+' °C',.165,.78);
+  /* secundário */
+  pipe([[.33,.32],[.50,.32]],r.Ts);txt(fmt(r.Ts)+' °C · '+V.ps+' bar',.415,.27);
+  x.fillStyle=col('--card');x.strokeStyle=tx;x.lineWidth=1.5;x.beginPath();x.moveTo(X(.50),Y(.22));x.lineTo(X(.58),Y(.27));x.lineTo(X(.58),Y(.37));x.lineTo(X(.50),Y(.42));x.closePath();x.fill();x.stroke();
+  txt('Turbina',.54,.33);
+  x.beginPath();x.moveTo(X(.58),Y(.32));x.lineTo(X(.62),Y(.32));x.stroke();pump(.64,.32);txt('G',.64,.345);txt(fmt(r.Pel)+' MWe',.64,.44);
+  pipe([[.54,.42],[.54,.60]],r.Tcd);
+  box(.46,.60,.20,.20,'Condensador\n'+fmt(r.Q)+' MW');
+  pipe([[.46,.72],[.33,.72]],r.Tcd);pump(.395,.72);txt('condensado '+fmt(r.Tcd)+' °C',.395,.87);
+  /* mar */
+  pipe([[.96,.74],[.66,.74]],V.ts);pipe([[.66,.66],[.96,.66]],r.Tout);
+  txt('retorno '+fmt(r.Tout)+' °C',.81,.61);txt('captação '+fmt(V.ts)+' °C',.81,.82);txt(fmt(r.ms)+' m³/s',.81,.89);
+}
+
+function drawEta(){
+  const [x,W,H]=fit($('#et')),L=44,B=22,T=14,R=12,pw=W-L-R,ph=H-T-B;if(pw<40||ph<30)return;
+  const xs=[],ys=[];for(let t=10;t<=40;t++){xs.push(t);ys.push(solve({...V,ts:t}).eta*100)}
+  let lo=Math.floor(Math.min(...ys)-.5),hi=Math.ceil(Math.max(...ys)+.5);if(hi-lo<2)hi=lo+2;
+  const px=t=>L+(t-10)/30*pw,py=y=>T+ph*(1-(y-lo)/(hi-lo)),mut=col('--mut'),bd=col('--bd');
+  x.font='11px system-ui,sans-serif';x.lineWidth=1;
+  for(let g=0;g<=4;g++){const y=lo+(hi-lo)*g/4,yy=py(y);x.strokeStyle=bd;x.beginPath();x.moveTo(L,yy);x.lineTo(L+pw,yy);x.stroke();x.fillStyle=mut;x.textAlign='right';x.fillText(fmt(y)+'%',L-5,yy+4)}
+  for(let t=10;t<=40;t+=10){x.fillStyle=mut;x.textAlign='center';x.fillText(t+' °C',px(t),H-6)}
+  x.strokeStyle=col('--ac');x.lineWidth=2;x.beginPath();xs.forEach((t,i)=>i?x.lineTo(px(t),py(ys[i])):x.moveTo(px(t),py(ys[i])));x.stroke();
+  x.fillStyle=col('--ac');x.beginPath();x.arc(px(V.ts),py(solve(V).eta*100),5,0,7);x.fill();
+}
+
+function drawFlow(r){
+  const [x,W,H]=fit($('#fl'));if(W<120||H<60)return;
+  const Pn=U[V.un].P,sc=(H-34)/(1.08*Pn),T=10,bw=14,x0=12,x1=Math.max(60,Math.min(W*.5,W-185)),g=12,
+    hE=r.Pel*sc,hQ=r.Q*sc,ac=col('--ac'),lar='#e8913a',m=(x0+x1)/2;
+  const rib=(y0,h0,y1,h1,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(x0+bw,y0);x.bezierCurveTo(m,y0,m,y1,x1,y1);x.lineTo(x1,y1+h1);x.bezierCurveTo(m,y1+h1,m,y0+h0,x0+bw,y0+h0);x.closePath();x.fill()};
+  x.globalAlpha=.45;rib(T,hE,T,hE,ac);rib(T+hE,hQ,T+hE+g,hQ,lar);x.globalAlpha=1;
+  x.fillStyle=ac;x.fillRect(x0,T,bw,hE);x.fillRect(x1,T,bw,hE);x.fillStyle=lar;x.fillRect(x0,T+hE,bw,hQ);x.fillRect(x1,T+hE+g,bw,hQ);
+  x.font='12px system-ui,sans-serif';x.textAlign='left';x.fillStyle=col('--tx');
+  x.fillText('Elétrica: '+fmt(r.Pel)+' MWe ('+fmt(r.eta*100)+'%)',x1+bw+8,T+hE/2+4);
+  x.fillText('Ao mar: '+fmt(r.Q)+' MW',x1+bw+8,T+hE+g+hQ/2+4);
+  x.fillStyle=col('--mut');x.fillText('Reator: '+fmt(r.Pth)+' MWt',x0,H-8);
+}
+
+const kpi=(t,v,s,cl)=>`<div class="m ${cl||''}"><span>${t}</span><b>${v}</b><span class="s">${s||''}</span></div>`;
+function draw(){
+  const r=solve(V);drawDiagram(r);drawEta();drawFlow(r);
+  $('#mets').innerHTML=
+    kpi('Potência elétrica',fmt(r.Pel)+' MWe','térmica: '+fmt(r.Pth)+' MWt')+
+    kpi('Rendimento',fmt(r.eta*100)+' %','Carnot × 0,77')+
+    kpi('Calor rejeitado ao mar',fmt(r.Q)+' MW','vazão de '+fmt(r.ms)+' m³/s')+
+    kpi('Retorno ao mar',fmt(r.Tout)+' °C','+'+fmt(r.dTs)+' K sobre a captação')+
+    kpi('Margem até a ebulição',fmt(r.margin)+' K','primário: '+fmt(r.Th)+' °C, saturação '+fmt(r.Tsp)+' °C',r.margin<10?'bad':'ok');
+}
+
+/* ---------- interface ---------- */
+let pend=0;const render=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;draw()})}};
+$('#ctl').innerHTML=
+ `<div class="sels" style="grid-template-columns:1fr"><div><label for="un">Unidade (valores de referência)</label><select id="un"><option value="a1">Angra 1 · ≈1 876 MWt</option><option value="a2">Angra 2 · ≈3 764 MWt</option></select></div></div>`+
+ P.map(([k,n,u,mn,mx,st],i)=>`<div${i===P.length-1?' class="wide"':''}><label for="${k}">${n} <b id="v-${k}"></b></label><input type="range" id="${k}" min="${mn}" max="${mx}" step="${st}" value="${V[k]}"></div>`).join('');
+const show=k=>{$('#v-'+k).textContent=fmt(V[k])+' '+P.find(p=>p[0]===k)[2]};
+P.forEach(([k])=>{show(k);$('#'+k).addEventListener('input',e=>{V[k]=+e.target.value;show(k);render()})});
+$('#un').addEventListener('change',e=>{V.un=e.target.value;render()});
+addEventListener('resize',render);
+if(window.ResizeObserver){const ro=new ResizeObserver(render);document.querySelectorAll('.cv').forEach(e=>ro.observe(e))}
+render();
+</script>
+</body></html>
