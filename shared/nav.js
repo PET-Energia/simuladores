@@ -23,8 +23,9 @@
     { nome: "Eólico", href: "eolico/" },
     { nome: "Hidrelétrico", href: "hidreletrico/" },
     { nome: "Caldeira", href: "caldeira/" },
-    { nome: "Nuclear 🚧", href: "nuclear/" },
-    { nome: "Poluentes", href: "poluentes/" }
+    { nome: "Poluentes", href: "poluentes/" },
+    { nome: "Nuclear 🚧", href: "nuclear/" }
+    
   ];
   /* Links externos (ícones à direita da barra). Para trocar o endereço, edite aqui. */
   const REDES = [
