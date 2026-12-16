@@ -37,7 +37,7 @@
 </footer>
 </main><script data-goatcounter="https://petenergia.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
-  fetch('https://petenergia.goatcounter.com/counter/TOTAL.json')
+  fetch('https://petenergia.goatcounter.com/counter/TOTAL.json?start=2026-12-01')
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => document.getElementById('visitas').textContent = d.count)
     .catch(() => document.getElementById('visitas').textContent = '—');
