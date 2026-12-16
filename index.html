@@ -7,13 +7,15 @@
 .marcas{display:flex;flex-direction:column;align-items:center;gap:10px}
 .contador{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;font-size:.85rem;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px}
 .contador b{color:var(--ac)}
+.marcas .logos{flex-direction:column;gap:14px}
+.marcas .pet-escrito{width:min(320px,80vw);height:auto}
 </style>
 </head><body>
 <script src="shared/nav.js?v=10" data-base="./"></script>
 <main class="inicio">
 <header class="top"><div><h1>Simuladores de energia</h1>
 <p class="lead">Ferramentas interativas para estudar como cada fonte gera eletricidade e como as emissões se dispersam na atmosfera. Mude os parâmetros e veja o efeito nos resultados.</p></div>
-<div class="marcas"><div class="logos"><span data-logo="pet"></span><span data-logo="unifei"></span></div>
+<div class="marcas"><div class="logos"><img class="logo logo-claro pet-escrito" src="shared/img/pet-escrito.png" alt="PET Energia – Petróleo, Gás e Meio Ambiente"><img class="logo logo-escuro pet-escrito" src="shared/img/pet-escrito-branco.png" alt="PET Energia – Petróleo, Gás e Meio Ambiente"><span data-logo="unifei"></span></div>
 <div class="contador"><span aria-hidden="true">👀</span> <b id="visitas">…</b> visitas</div></div></header>
 <section class="cards">
 <a class="c solar" href="solar/"><div class="ic">☀️</div><h2>Solar fotovoltaico</h2><p>Geração de um painel ao longo do dia, com posição do Sol, irradiância e temperatura da célula.</p>
