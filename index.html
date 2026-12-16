@@ -3,12 +3,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simuladores de energia | PET-Energia</title>
 <link rel="stylesheet" href="shared/estilo.css?v=10">
+<style>
+.marcas{display:flex;flex-direction:column;align-items:center;gap:10px}
+.contador{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;font-size:.85rem;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:999px}
+.contador b{color:var(--ac)}
+</style>
 </head><body>
 <script src="shared/nav.js?v=10" data-base="./"></script>
 <main class="inicio">
 <header class="top"><div><h1>Simuladores de energia</h1>
 <p class="lead">Ferramentas interativas para estudar como cada fonte gera eletricidade e como as emissões se dispersam na atmosfera. Mude os parâmetros e veja o efeito nos resultados.</p></div>
-<div class="logos"><span data-logo="pet"></span><span data-logo="unifei"></span></div></header>
+<div class="marcas"><div class="logos"><span data-logo="pet"></span><span data-logo="unifei"></span></div>
+<div class="contador"><span aria-hidden="true">👀</span> <b id="visitas">…</b> visitas</div></div></header>
 <section class="cards">
 <a class="c solar" href="solar/"><div class="ic">☀️</div><h2>Solar fotovoltaico</h2><p>Geração de um painel ao longo do dia, com posição do Sol, irradiância e temperatura da célula.</p>
 <ul><li>hora e dia do ano</li><li>inclinação e azimute</li><li>sombreamento</li><li>localização</li></ul><div class="go">Abrir simulador →</div></a>
@@ -29,4 +35,11 @@
 <p>🤖 Este site e os simuladores foram desenvolvidos com auxílio de inteligência artificial (Claude, da Anthropic).</p>
 <p class="aviso-laudo"><span class="ic" aria-hidden="true">⚠️</span><span><b>Leia o laudo técnico antes de usar os resultados.</b> Os modelos são simplificados e servem para estudo e ensino, não para dimensionamento real. A metodologia, as equações e as limitações dos simuladores solar, eólico, hidrelétrico, de caldeira e de dispersão de poluentes estão no <a href="laudo/laudo-simuladores.pdf"><b>laudo técnico (PDF)</b></a>.</span></p>
 </footer>
-</main></body></html>
+</main><script data-goatcounter="https://petenergia.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+  fetch('https://petenergia.goatcounter.com/counter/TOTAL.json')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => document.getElementById('visitas').textContent = d.count)
+    .catch(() => document.getElementById('visitas').textContent = '—');
+</script>
+</body></html>
